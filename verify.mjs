@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import {
+  mkdirSync,
   mkdtempSync,
   rmSync,
   readdirSync,
@@ -1120,6 +1121,19 @@ if (!process.argv[2]) {
     assert.equal(dated[0], "live.sqlite.2026-01-03.sqlite");
     assert.ok(others.every((f) => files().includes(f)));
     assert.equal(dailyBackup(":memory:"), null);
+    // Databases with the same name can share a chosen folder.
+    const twin = join(place, "twin", "live.sqlite");
+    mkdirSync(join(place, "twin"));
+    live.prepare("VACUUM INTO ?").run(twin);
+    process.env.PURCHASING_BACKUPS = join(place, "shared");
+    try {
+      const copies = [source, twin].map((f) => dailyBackup(f, "2026-01-01"));
+      assert.ok(copies.every((c) => c.fresh));
+      assert.notEqual(copies[0].file, copies[1].file);
+      assert.equal(dailyBackup(source, "2026-01-01").fresh, false);
+    } finally {
+      delete process.env.PURCHASING_BACKUPS;
+    }
     live.close();
     writeFileSync(source, "not a database, just text that is long enough");
     assert.throws(() => dailyBackup(source, "2026-02-01"));

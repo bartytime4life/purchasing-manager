@@ -1,6 +1,8 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+import { hostname } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { day } from "./model.mjs";
 
@@ -32,9 +34,19 @@ export function snapshot(source, dest) {
 // never removed here.
 export function dailyBackup(source, today = day()) {
   if (source === ":memory:") return null;
-  const dir =
-    process.env.PURCHASING_BACKUPS || join(dirname(source), "backups");
-  const name = basename(source);
+  const shared = process.env.PURCHASING_BACKUPS;
+  const dir = shared || join(dirname(source), "backups");
+  // Other installations may use the same chosen folder, so mark each copy with
+  // the computer and database it came from.
+  const name =
+    basename(source) +
+    (shared
+      ? "." +
+        createHash("sha256")
+          .update(hostname() + "\n" + resolve(source))
+          .digest("hex")
+          .slice(0, 8)
+      : "");
   const dest = join(dir, name + "." + today + ".sqlite");
   const saved = statSync(dest, { throwIfNoEntry: false })?.mtimeMs;
   const due = !saved || Date.now() - saved >= hour;

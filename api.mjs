@@ -361,7 +361,11 @@ export async function api(req, res, path) {
     }
     check(user, "Please sign in.", 401);
     if (!post && ["/api/revision", "/api/desk/revision"].includes(path))
-      return send(200, { revision: exists.revision, uid: user.id });
+      return send(200, {
+        revision: exists.revision,
+        uid: user.id,
+        ...(user.role === "Admin" && !desk ? { backup } : {}),
+      });
     if (!post && ["/api/state", "/api/desk/state"].includes(path))
       return send(200, snapshot(user, desk));
     if (post && path === "/api/logout") {

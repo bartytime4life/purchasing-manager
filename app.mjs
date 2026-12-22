@@ -254,6 +254,15 @@ async function refresh() {
       }
       const s = await api("state");
       if (!busy && !modal.open && s.revision > revision) accept(s);
+    } else if (
+      r.backup &&
+      !busy &&
+      !modal.open &&
+      (r.backup.time !== backup?.time || r.backup.error !== backup?.error)
+    ) {
+      // Backups finish or fail without changing any records.
+      backup = r.backup;
+      if (page === "Settings") render();
     }
   } catch {
     const el = $("#network");
