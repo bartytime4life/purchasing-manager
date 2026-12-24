@@ -28,12 +28,15 @@
     const selected = window.getSelection()?.toString().trim() || '';
     excerpt.value = selected.slice(0,2400);
     status.textContent = selected.length > 2400 ? 'Selection shortened to 2,400 characters.' : '';
+    root.append(dialog);
     dialog.showModal();
     question.focus();
   };
   get('#example').onclick = () => { question.value = question.placeholder; question.focus(); };
   get('#close').onclick = () => dialog.close();
   dialog.onclose = () => {
+    if (dialog.open) return;
+    dialog.remove();
     request?.abort();
     request = null;
     excerpt.value = question.value = answer.textContent = status.textContent = '';
@@ -75,5 +78,7 @@
       if (controller === request) send.disabled = false;
     }
   };
+  // Keep the closed assistant out of the app's dialog and landmark queries.
+  dialog.remove();
   document.body.append(host);
 })();

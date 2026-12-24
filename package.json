@@ -18,7 +18,7 @@
     "postinstall": "node install-backup.cjs",
     "start": "node server.mjs",
     "demo": "node demo.mjs",
-    "verify": "node --test alignment.test.mjs dataroot.test.mjs outbox.test.mjs needs.test.mjs arrivals.test.mjs returns.test.mjs bills.test.mjs apps.test.mjs intake.test.mjs sample.test.mjs charts.test.mjs help.test.mjs start.test.mjs && node verify.mjs",
+    "verify": "node --test qwen.test.cjs alignment.test.mjs dataroot.test.mjs outbox.test.mjs needs.test.mjs arrivals.test.mjs returns.test.mjs bills.test.mjs apps.test.mjs intake.test.mjs sample.test.mjs charts.test.mjs help.test.mjs start.test.mjs && node verify.mjs",
     "test:browser": "node test.mjs",
     "test": "npm run verify && node test.mjs",
     "backup": "node backup.mjs"
