@@ -3,6 +3,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/bartytime4life/purchasing-manager/actions/workflows/ci.yml"><img src="https://github.com/bartytime4life/purchasing-manager/actions/workflows/ci.yml/badge.svg?branch=main" alt="Automated checks on main"></a>
+  <a href="docs/Tour.html"><img src="https://img.shields.io/badge/interactive_demo-offline-07685c" alt="Offline interactive sample"></a>
+  <a href="docs/brief.pdf"><img src="https://img.shields.io/badge/customer_brief-PDF-225675" alt="Printable customer brief"></a>
+</p>
+
+<p align="center">
   <b><a href="#see-it-in-two-minutes">Try it in two minutes</a></b> &nbsp;·&nbsp;
   <b><a href="docs/help/tour.md">Tour</a></b> &nbsp;·&nbsp;
   <b><a href="docs/evaluate.md">Is it right for you?</a></b> &nbsp;·&nbsp;
@@ -17,6 +23,9 @@
 A truck delivers 24 of the 40 brackets you ordered. Production needs to know what it can build. The buyer needs to chase the other 16. Finance needs to know why the bill covers all 40.
 
 **Purchasing Manager gives all of them the same order to look at,** from the first request to the paid bill. It runs on your own PC and opens in the browser, for one person or a small team.
+
+<p><b><a href="docs/Tour.html">Try a partial delivery</a></b> · <a href="docs/brief.pdf">Printable brief (PDF)</a><br>
+Move the receipt from 24 brackets to 40 and watch the outstanding amount change. Choose <b>Download raw file</b> on GitHub, then open the saved HTML in your browser. The sample works offline.</p>
 
 <p align="center">
   <a href="docs/help/how-it-works.md"><picture>
@@ -33,8 +42,6 @@ A truck delivers 24 of the 40 brackets you ordered. Production needs to know wha
 3. **Choose one of nine people.** The buyer, the approver, the receiver at the dock and even a supplier each see their own part of the same year of purchasing.
 
 Nothing you do there is kept, and it never touches real records. Close the black window and it is gone.
-
-Nothing to install? [Open the walkthrough](docs/Tour.html), choose **Download raw file** and open it in your browser. To pass something on, there is a [one-page brief](docs/brief.pdf).
 
 ## One purchase, from the need to the paid bill
 
