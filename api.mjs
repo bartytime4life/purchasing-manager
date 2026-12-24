@@ -61,6 +61,8 @@ function hash(pw) {
   const salt = randomBytes(16).toString("hex");
   return salt + ":" + derive(pw, salt).toString("hex");
 }
+// Stands in for the stored password of an unknown login, so both take equally long.
+const nobody = "0".repeat(32) + ":" + "0".repeat(128);
 function verify(pw, stored) {
   const [salt, key] = stored.split(":");
   return (
@@ -828,12 +830,7 @@ export async function api(req, res, path) {
       local = "http://" + req.headers.host;
     const external = process.env.PUBLIC_ORIGIN;
     const desk = path.startsWith("/api/desk/");
-    const deskOrigin =
-      process.env.DESK_ORIGIN ||
-      (req.headers.host.startsWith("localhost:")
-        ? "http://localhost:3000"
-        : "http://127.0.0.1:3000");
-    const cross = desk && origin === deskOrigin;
+    const cross = desk && !!origin && origin === process.env.DESK_ORIGIN;
     if (cross) {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Access-Control-Allow-Credentials", "true");
@@ -915,8 +912,9 @@ export async function api(req, res, path) {
       );
       check(recent.length < 8, "Try again in a minute.", 429);
       attempts.set(k, [...recent, Date.now()]);
+      const correct = verify(v.password, account?.hash || nobody);
       check(
-        account?.active && verify(v.password, account.hash),
+        account?.active && correct,
         "Incorrect login or password.",
         401,
       );

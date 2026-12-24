@@ -5,6 +5,8 @@ The newest changes come first. With the business suite installed, updates [arriv
 ## December 24, 2026
 
 - **Budgets** also lists the account budgets that someone shares in Ledger, with their period and amount. They are shown for reference and don't limit orders.
+- An older planner joined with `connect-desk.mjs` now needs [`DESK_ORIGIN`](docs/help/configuration.md#links-to-the-other-apps). Until now any page on port 3000 of this PC was trusted.
+- Signing in takes the same time whether or not the name exists.
 
 ## December 23, 2026
 

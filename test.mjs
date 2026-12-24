@@ -29,6 +29,7 @@ const base = "http://127.0.0.1:" + process.env.PORT;
 const { server } = await import("./server.mjs");
 let other;
 if (checkout) {
+  process.env.DESK_ORIGIN = "http://127.0.0.1:3000";
   const { createServer } = await import(
     pathToFileURL(join(checkout, "server.mjs"))
   );

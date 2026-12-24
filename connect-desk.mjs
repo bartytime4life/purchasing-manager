@@ -58,3 +58,6 @@ for (const [p, body] of Object.entries({
 }))
   writeFileSync(join(root, p), body);
 console.log("Connected Demand Desk at " + root);
+console.log(
+  "Set DESK_ORIGIN for Purchasing Manager to its exact address, such as http://127.0.0.1:3000.",
+);

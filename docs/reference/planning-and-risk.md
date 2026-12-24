@@ -40,7 +40,7 @@ Open Demand Desk from the sidebar. It works on the shared server and signs you i
 - Issued SKU lines add remaining supply to their expected week. Cancellation removes it. Partial and full deliveries move received units into stock. Live inventory shows outstanding document references and suggested quantities alongside the production outlook.
 - Review excluded orders outside the plan horizon or beyond planning limits. Review revised demand against any existing requests. Use an original base plan for imports to avoid double counting.
 
-To connect a separate older copy of the planner to this server, stop it and run `node connect-desk.mjs "path-to-the-planner"` from this folder. It installs two client scripts and updates that copy's page and static server. Restart both afterwards. Edits made there before connecting do not merge automatically. The full [Production Demand Desk](../help/connect-the-suite.md#production-demand-desk) app does not need this, because it shares files instead.
+To connect a separate older copy of the planner to this server, stop it and run `node connect-desk.mjs "path-to-the-planner"` from this folder. It installs two client scripts and updates that copy's page and static server. Set `DESK_ORIGIN` for this server to the planner's exact address, such as `http://127.0.0.1:3000`, then restart both. Edits made there before connecting do not merge automatically. The full [Production Demand Desk](../help/connect-the-suite.md#production-demand-desk) app does not need this, because it shares files instead.
 
 ## Continuity
 

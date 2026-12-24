@@ -48,6 +48,7 @@ Use Node.js 24, Git and Chrome. Run `npm ci` for development dependencies. The s
 | docs/ | The guides (help), the exact rules (reference), the page for decision makers, the design and the pictures |
 | scripts/ | Makes the pictures, the drawings, the film, the brief and the wiki |
 | start.test.mjs | Opening the app while it already runs, or while another program has its port |
+| origin.test.mjs | Which other address may use the planning data |
 | intake.mjs, intake.test.mjs | Suppliers and items loaded from a spreadsheet |
 | snapshot.mjs, backup.mjs | Checked database snapshots, daily and on demand |
 | dataroot.mjs, dataroot.test.mjs | Shared data folder: placement, synced-folder refusal and `site.json` checks |
