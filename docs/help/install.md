@@ -41,6 +41,8 @@ One installer sets up Purchasing Manager together with Sales, Production Demand 
 
 The black window that opens is the app itself, so [keep it open while you work](#open-and-close-the-app). Your browser opens at `http://127.0.0.1:4320`, which only this PC can reach.
 
+While a backup runs, for example just after an app starts, a second, empty black window can appear for a moment. Leave it alone, it closes by itself.
+
 Carry on with [Getting started](getting-started.md). To let the apps share orders and stock, follow [Connect the suite](connect-the-suite.md).
 
 ### What the installer changes

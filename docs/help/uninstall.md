@@ -16,7 +16,7 @@ There is no uninstall button yet, so you remove it by hand. It takes about ten m
 | Get rid of the sample company | [Delete one folder](#remove-the-sample-company). |
 | Use it on another PC instead | [Move to a new PC](backups.md#move-to-a-new-pc). |
 
-These steps follow what the installer's own scripts put in place. Nobody has gone through all of them on a PC yet, so look at each folder before you delete it, and [tell us](https://github.com/bartytime4life/purchasing-manager/issues) if something looks different.
+The steps for the whole suite and for a single app were run in order on 24 December 2026, by a script on a clean Windows Server 2025 machine with an ordinary user account. Nobody has gone through them by hand on a Windows 10 or 11 PC yet, so look at each folder before you delete it, and [tell us](https://github.com/bartytime4life/purchasing-manager/issues) if something looks different.
 
 ## If other people use it
 
@@ -63,11 +63,15 @@ These folders hold your business records. The steps above leave them alone. Dele
 | The shared data folder, if you made one | Orders, stock, books, deliveries and plans |
 | `%USERPROFILE%\.sales`, or an older folder ending in `-sales` | Quotes and orders from Sales |
 | `%USERPROFILE%\.workflow` | Tasks from Workflow |
+| `%USERPROFILE%\.maintenance-desk` | Machines and work orders from Maintenance |
+| `%USERPROFILE%\Business Suite Data` | Records from Compliance & Safety, and Continuing Education & Training |
 | `%USERPROFILE%\Central Storage Backups` | All backup archives, and drafts of unfinished forms |
 | `Central Storage Backups` and `Business Suite Drafts` in Google Drive, Dropbox or OneDrive | Copies, if you turned those on |
 
 ### The last traces
 
+- **The Demand Desk** keeps its sign-in to Google Drive, Dropbox or OneDrive in `%APPDATA%\rclone`, if you connected one. Delete that folder, unless you use rclone for something else.
+- **Python** may have left copies of downloaded parts in `%LOCALAPPDATA%\pip`. If nothing else on the PC uses Python, you can delete it.
 - **The browser** keeps unfinished drafts for the address `127.0.0.1`. Clear them in the browser's settings under site data.
 - **Windows** can remember two names for notifications. They do no harm. To remove them, run this in PowerShell:
 
