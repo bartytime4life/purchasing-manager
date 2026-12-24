@@ -139,3 +139,6 @@ The same guides are inside the app. The question mark at the top of each page op
 ---
 
 **Planning a pilot?** Bring one example order, one delivery that went wrong and the names of the teams involved. [Talk to Barta AI Solutions LLC](https://bartaaisolutions.com/#contact) about fitting it to your site. Use made-up data for a first conversation.
+
+
+[Ask Qwen locally with Ollama](QWEN.md)

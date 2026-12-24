@@ -48,7 +48,7 @@ async function serve(req, res) {
   try {
     if (
       !type ||
-      !/^\/(desk\/[\w.-]+|assets\/[\w.-]+|docs\/(help|reference)\/[\w-]+\.md|docs\/images\/[\w-]+\.png|app.mjs|model.mjs|intake.mjs|style.css|index.html)$/.test(
+      !/^\/(desk\/[\w.-]+|assets\/[\w.-]+|docs\/(help|reference)\/[\w-]+\.md|docs\/images\/[\w-]+\.png|qwen[.](js|css)|app.mjs|model.mjs|intake.mjs|style.css|index.html)$/.test(
         file,
       )
     )

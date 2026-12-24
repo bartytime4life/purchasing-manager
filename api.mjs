@@ -917,6 +917,10 @@ export async function api(req, res, path) {
       return send(200, snapshot(byId(account.id)));
     }
     check(user, "Please sign in.", 401);
+    if (post && path === "/api/qwen") {
+      check(!cross && user.role !== "Supplier", "Internal users only.", 403);
+      return (await import('./local-qwen.cjs')).default(req,res,v);
+    }
     if (user.role === "Supplier") {
       check(!desk, "Supplier portal access only.", 403);
       if (post && path === "/api/change")
