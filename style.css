@@ -1269,6 +1269,17 @@ select {
   font-size: 13px;
   width: 100%;
 }
+/* On iPads and iPhones Safari draws a date field as a button, wider than its column.
+   Without that look the date would still be centered, and an empty field would shrink. */
+input[type="date"],
+input[type="month"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+input::-webkit-date-and-time-value {
+  min-height: 1lh;
+  text-align: left;
+}
 .toolbar input {
   max-width: 350px;
   margin-right: auto;
