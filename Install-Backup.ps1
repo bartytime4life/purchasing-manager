@@ -3,7 +3,7 @@ param([switch]$StartBackup)
 $ErrorActionPreference = 'Stop'
 if ($env:CENTRAL_BACKUP_ON_START -eq '0' -or $env:CI -eq 'true') { return }
 $app = 'Purchasing Manager'
-$hash = 'a076b85d115ffcd2d3701e7da2545381ab082789571a61b5a525a83b5a27325e'
+$hash = 'cbe4a50a8841731ef672153f612cabe3856fd09ad3152955f2300925be3392da'
 $taskName = 'Central Storage Backup'
 $parent = Split-Path -Parent $PSScriptRoot
 $account = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -63,6 +63,20 @@ try {
     # Older Central Storage checkouts resolve python.exe from the process PATH.
     $env:Path = (Split-Path -Parent $python) + ';' + $env:Path
     $live = Join-Path $target 'live.py'
+    if ($app -eq 'Continuing Education & Training' -and !(Select-String -LiteralPath $live -SimpleMatch 'import TRAINING_DB' -Quiet)) {
+        throw "Update Central Storage Backup at $target for Training support, then rerun Install.cmd."
+    }
+    # Older copies back up only the older Sales folder, whose name ends in -sales.
+    if ($app -eq 'Sales' -and !(Select-String -LiteralPath $live -SimpleMatch 'sales_home(' -Quiet) -and
+        !(Test-Path -Path (Join-Path $HOME '.*-sales\sales.sqlite'))) {
+        throw "Update Central Storage Backup at $target for the current Sales folder, then rerun Install.cmd."
+    }
+    if ($app -eq 'Maintenance' -and !(Select-String -LiteralPath $live -SimpleMatch 'maintenance_source(' -Quiet)) {
+        throw "Update Central Storage Backup at $target for Maintenance support, then rerun Install.cmd."
+    }
+    if ($app -eq 'Compliance & Safety' -and !(Select-String -LiteralPath $live -SimpleMatch 'import SAFETY, safety_source' -Quiet)) {
+        throw "Update Central Storage Backup at $target for Compliance & Safety support, then rerun Install.cmd."
+    }
     if (Select-String -LiteralPath $live -SimpleMatch 'def register_project(' -Quiet) {
         & $python $live register $app $PSScriptRoot
         if ($LASTEXITCODE) { throw 'Could not register this project with Central Storage Backup.' }

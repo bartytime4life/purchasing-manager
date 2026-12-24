@@ -617,11 +617,11 @@
  ],
  "paths": [
   {
-   "path": "/srv/barta/acme",
+   "path": "/srv/suite/acme",
    "synced": false
   },
   {
-   "path": "D:\\BartaData\\acme",
+   "path": "D:\\SuiteData\\acme",
    "synced": false
   },
   {
@@ -629,7 +629,7 @@
    "synced": false
   },
   {
-   "path": "C:\\Users\\Pat\\Documents\\barta",
+   "path": "C:\\Users\\Pat\\Documents\\suite",
    "synced": false
   },
   {
@@ -637,39 +637,39 @@
    "synced": false
   },
   {
-   "path": "/home/pat/Dropbox/barta",
+   "path": "/home/pat/Dropbox/suite",
    "synced": true
   },
   {
-   "path": "C:\\Users\\Pat\\Dropbox (Acme)\\barta",
+   "path": "C:\\Users\\Pat\\Dropbox (Acme)\\suite",
    "synced": true
   },
   {
-   "path": "C:\\Users\\Pat\\OneDrive\\Documents\\barta",
+   "path": "C:\\Users\\Pat\\OneDrive\\Documents\\suite",
    "synced": true
   },
   {
-   "path": "C:\\Users\\Pat\\OneDrive - Acme Inc\\barta",
+   "path": "C:\\Users\\Pat\\OneDrive - Acme Inc\\suite",
    "synced": true
   },
   {
-   "path": "G:\\My Drive\\barta",
+   "path": "G:\\My Drive\\suite",
    "synced": true
   },
   {
-   "path": "/Users/pat/Google Drive/barta",
+   "path": "/Users/pat/Google Drive/suite",
    "synced": true
   },
   {
-   "path": "/Users/pat/Library/CloudStorage/GoogleDrive-pat@example.com/barta",
+   "path": "/Users/pat/Library/CloudStorage/GoogleDrive-pat@example.com/suite",
    "synced": true
   },
   {
-   "path": "/Users/pat/Library/CloudStorage/OneDrive-Personal/barta",
+   "path": "/Users/pat/Library/CloudStorage/OneDrive-Personal/suite",
    "synced": true
   },
   {
-   "path": "/home/pat/DROPBOX/barta",
+   "path": "/home/pat/DROPBOX/suite",
    "synced": true
   }
  ]

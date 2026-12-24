@@ -82,7 +82,7 @@ The same archive carries your records to another computer.
 3. Put the records in place:
    - **With a shared folder,** copy `data\site` from the archive to the new PC, for example as `C:\SiteData`, and [point the apps to it](connect-the-suite.md#3-tell-the-apps-where-it-is).
    - **Without one,** copy each app's records from its folder in `data\projects` to its folder in `%LOCALAPPDATA%\Programs\Business Suite`. They are `purchasing.sqlite`, `desk.sqlite` and `shipping.sqlite`. For Ledger, copy the whole `data` folder.
-4. Copy `data\sales` to `%USERPROFILE%\.barta-sales` and `data\workflow` to `%USERPROFILE%\.workflow`, if they are in the archive.
+4. Copy `data\sales` to `%USERPROFILE%\.sales` and `data\workflow` to `%USERPROFILE%\.workflow`, if they are in the archive.
 5. Start each app and sign in with your old login. Settings that you made on the old PC, such as addresses and certificates, have to be made again.
 
 ## Practice once

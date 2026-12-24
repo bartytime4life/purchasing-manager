@@ -61,7 +61,7 @@ These folders hold your business records. The steps above leave them alone. Dele
 | Folder | What is in it |
 | --- | --- |
 | The shared data folder, if you made one | Orders, stock, books, deliveries and plans |
-| `%USERPROFILE%\.barta-sales` | Quotes and orders from Sales |
+| `%USERPROFILE%\.sales`, or an older folder ending in `-sales` | Quotes and orders from Sales |
 | `%USERPROFILE%\.workflow` | Tasks from Workflow |
 | `%USERPROFILE%\Central Storage Backups` | All backup archives, and drafts of unfinished forms |
 | `Central Storage Backups` and `Business Suite Drafts` in Google Drive, Dropbox or OneDrive | Copies, if you turned those on |
