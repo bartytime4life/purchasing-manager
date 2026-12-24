@@ -124,4 +124,8 @@ Close its window. It keeps nothing, so you only need to delete the folder that y
 
 ## Coming back later
 
-Install the suite again, then put the records back from the archive. [Backups and restoring](backups.md#restore-from-a-suite-archive) has the steps.
+1. [Install the suite](install.md#install-the-whole-suite) again, but don't open the apps yet.
+2. Put back the records of **every** app from the archive, not only this one. Steps 3 and 4 of [Move to a new PC](backups.md#move-to-a-new-pc) say where they go. Records that you left on the PC are used again by themselves.
+3. Start the apps, then open **Central Storage Backup** and choose **Back up now**.
+
+If it says that **databases** are **missing**, an app from before has no records yet. Backups and updates of all apps wait until that is settled. Put its records back too, or, if you left it out on purpose, rename `status.json` in `%USERPROFILE%\Central Storage Backups` to `status-old.json` and back up again.

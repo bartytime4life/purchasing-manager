@@ -86,7 +86,7 @@ These appear under **Settings**, or above a list that comes from another app. Th
 | What you see | What to do |
 | --- | --- |
 | **Automatic backup failed** in Settings | Usually the disk is full or the folder in `PURCHASING_BACKUPS` isn't there. The rest of the message says which. |
-| Central Storage Backup says that **projects** or **databases** are **missing** | An app's folder or records have moved, or an older backup app is waiting for an app that you have never opened. Put the folder back, or open that app once. If you removed an app on purpose, [tell the backup](uninstall.md#remove-only-purchasing-manager). |
+| Central Storage Backup says that **projects** or **databases** are **missing** | An app's folder or records have moved, or an older backup app is waiting for an app that you have never opened. Put the folder back, or open that app once. If you removed an app on purpose, [tell the backup](uninstall.md#remove-only-purchasing-manager). If you reinstalled the suite, [put back the records of every app](uninstall.md#coming-back-later). If every name it lists is in a `backups` folder and has a date in it, nothing is lost: rename `status.json` in `%USERPROFILE%\Central Storage Backups` to `status-old.json` and back up again. |
 | No new archive for days | Open **Task Scheduler** and check that **Central Storage Backup** is enabled. It runs only while you are signed in. |
 | **Central Storage Backup is disabled** during the setup | Someone turned the scheduled task off. If that was not on purpose, enable it in **Task Scheduler**. |
 | **Another Windows task has the backup task name** | It belongs to another installation. Leave it alone and ask whoever set it up. |
