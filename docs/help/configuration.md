@@ -68,7 +68,7 @@ Other apps of the suite read some of these names too. Set them in a [start file]
 
 ### Links to the other apps
 
-**Settings → Other apps** links to each app at its usual address. If yours is different, set `PURCHASING_SALES_URL`, `PURCHASING_DESK_URL`, `PURCHASING_SHIPPING_URL`, `PURCHASING_LEDGER_URL`, `PURCHASING_OPERATIONS_URL` or `PURCHASING_WORKFLOW_URL`, without a slash at the end. Once `PUBLIC_ORIGIN` is set, only addresses that you give here are linked, because the usual ones would not open on another device.
+**Settings → Other apps** links to each app at its usual address. If yours is different, set `PURCHASING_SALES_URL`, `PURCHASING_DESK_URL`, `PURCHASING_SHIPPING_URL`, `PURCHASING_LEDGER_URL`, `PURCHASING_OPERATIONS_URL`, `PURCHASING_WORKFLOW_URL`, `PURCHASING_MAINTENANCE_URL`, `PURCHASING_SAFETY_URL`, `PURCHASING_TRAINING_URL`, `PURCHASING_PAYROLL_URL`, `PURCHASING_PORTAL_URL` or `PURCHASING_MAINSPRING_URL`, without a slash at the end. Once `PUBLIC_ORIGIN` is set, only addresses that you give here are linked, because the usual ones would not open on another device.
 
 If you [connected an older planner](../reference/planning-and-risk.md) with `connect-desk.mjs`, set `DESK_ORIGIN` to its exact address, such as `http://127.0.0.1:3000`. Without it, no other address can use this app's planning data.
 

@@ -1,12 +1,31 @@
-// The other apps of this site: where each one opens, and whether the files it
-// shares could be read. Each address is a link only. Nothing is sent there.
+// The other apps of B.A.R.T.A: where each one opens, whether it is open now, and whether
+// the files it shares could be read. Each address is a link only. Nothing is sent there.
+import { connect } from "node:net";
+
+const reads = "Reads what this app shares";
 const known = [
-  ["sales", "Sales", 4360],
+  ["mainspring", "Mainspring", 4300, "Starts and opens every app"],
+  ["sales", "Sales", 4360, reads],
   ["desk", "Production Demand Desk", 4387],
   ["shipping", "Shipping & Receiving", 4340],
   ["ledger", "Ledger", 8766],
-  ["operations", "Operations", 4350],
-  ["workflow", "Workflow", 4370],
+  ["operations", "Operations", 4350, reads],
+  ["workflow", "Workflow", 4370, reads],
+  [
+    "maintenance",
+    "Maintenance",
+    4388,
+    "Asks the buyer for spare parts in Workflow",
+  ],
+  ["safety", "Compliance & Safety", 4410, "Keeps its own records"],
+  [
+    "training",
+    "Continuing Education & Training",
+    4400,
+    "Keeps its own records",
+  ],
+  ["payroll", "Payroll", 4420, "Keeps its own records"],
+  ["portal", "Employee Portal", 4430, "Keeps its own records"],
 ];
 const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
 
@@ -36,11 +55,34 @@ export function addresses(env) {
 
 // `feeds` holds what is read from each app that shares files with this one.
 export const siblings = (links, feeds) =>
-  known.map(([app, name]) => ({
+  known.map(([app, name, , about]) => ({
     app,
     name,
+    about: about ?? null,
     url: links[app] ?? null,
     reads: Object.hasOwn(feeds, app),
     shared: !!feeds[app]?.some((f) => f.shared()),
     error: feeds[app]?.map((f) => f.error()).find(Boolean) ?? null,
   }));
+
+// Only this computer is asked. null means the app is somewhere else, so nobody can tell.
+export function running(url, wait = 600) {
+  if (!url || !local.test(url)) return Promise.resolve(null);
+  const { hostname, port } = new URL(url);
+  return new Promise((done) => {
+    const socket = connect({ host: hostname, port: +port || 80 });
+    const finish = (answer) => {
+      socket.destroy();
+      done(answer);
+    };
+    socket.setTimeout(wait, () => finish(false));
+    socket.once("connect", () => finish(true));
+    socket.once("error", () => finish(false));
+  });
+}
+export const openNow = async (links) =>
+  Object.fromEntries(
+    await Promise.all(
+      known.map(async ([app]) => [app, await running(links[app])]),
+    ),
+  );

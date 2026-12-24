@@ -1,16 +1,24 @@
 // Links to the other apps, and what is said about the files each one shares.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addresses, siblings } from "./apps.mjs";
+import { createServer } from "node:net";
+import { once } from "node:events";
+import { addresses, openNow, running, siblings } from "./apps.mjs";
 
 test("apps open at their usual ports unless an address is set", () => {
   assert.deepEqual(addresses({}), {
+    mainspring: "http://127.0.0.1:4300",
     sales: "http://127.0.0.1:4360",
     desk: "http://127.0.0.1:4387",
     shipping: "http://127.0.0.1:4340",
     ledger: "http://127.0.0.1:8766",
     operations: "http://127.0.0.1:4350",
     workflow: "http://127.0.0.1:4370",
+    maintenance: "http://127.0.0.1:4388",
+    safety: "http://127.0.0.1:4410",
+    training: "http://127.0.0.1:4400",
+    payroll: "http://127.0.0.1:4420",
+    portal: "http://127.0.0.1:4430",
   });
   // Another device can't use an address on this computer.
   const PUBLIC_ORIGIN = "https://buy.example.internal";
@@ -47,7 +55,9 @@ test("each app shows whether its files could be read", () => {
     ledger: [feed(false)],
   });
   assert.deepEqual(
-    list.map((a) => [a.app, a.reads, a.shared, a.error]),
+    list
+      .filter((a) => a.reads || a.about === "Reads what this app shares")
+      .map((a) => [a.app, a.reads, a.shared, a.error]),
     [
       ["sales", false, false, null],
       ["desk", true, true, "a file is missing"],
@@ -57,4 +67,24 @@ test("each app shows whether its files could be read", () => {
       ["workflow", false, false, null],
     ],
   );
+  // Every app that isn't read here says what it does instead.
+  assert.ok(list.every((a) => a.reads !== !!a.about));
+});
+
+test("an app on this computer is open or closed, and one elsewhere is unknown", async (t) => {
+  const app = createServer().listen(0, "127.0.0.1");
+  await once(app, "listening");
+  const url = "http://127.0.0.1:" + app.address().port;
+  t.after(() => app.close());
+  assert.equal(await running(url), true);
+  const found = await openNow({
+    sales: url,
+    desk: "https://desk.example.internal",
+  });
+  assert.equal(found.sales, true);
+  assert.equal(found.desk, null);
+  assert.equal(found.payroll, null);
+  app.close();
+  await once(app, "close");
+  assert.equal(await running(url), false);
 });

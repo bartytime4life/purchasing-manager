@@ -15,7 +15,7 @@ No app opens another's database.
 | [Operations](https://github.com/bartytime4life/Operations) | Compares all the shared files and lists what disagrees. It changes nothing. | http://127.0.0.1:4350 |
 | [Workflow](https://github.com/bartytime4life/Workflow) | Turns open requests, late orders and arrivals to post into tasks. The work itself is still done here. | http://127.0.0.1:4370 |
 
-**Settings → Other apps** links to each one and says whether its files could be read. A link works only while that app is running. [Every setting](../help/configuration.md#links-to-the-other-apps) shows how to use another address.
+**Settings → Other apps** links to each one, and to the apps that exchange nothing with this one. It shows which are open on this PC and says whether its files could be read. A link works only while that app is running. [Every setting](../help/configuration.md#links-to-the-other-apps) shows how to use another address.
 
 ## Shared data folder
 
@@ -71,9 +71,16 @@ Vendor bills and payments are recorded only in Ledger, so nothing is entered twi
 
 **Awaiting delivery** means Ledger is holding payment until the goods are received here. **On hold** means Ledger could not check the order. An order with a bill in Ledger can't be cancelled until the bill is voided there. Undoing a delivery that Ledger has already paid for shows the paid bills and asks you to confirm. It does not change the bill or the payment.
 
-Invoices recorded here earlier stay below that list. Finish those here and don't enter them in Ledger as well. Invoices recorded here before bills moved to Ledger can still be corrected and marked paid. Each one records the items amount separately from shipping, tax and other charges. Such an invoice can be paid once the value of the items received covers it, after paid and earlier invoices on the same order. Shipping, tax and other charges are recorded but are not checked against the approved order, and spend reports leave them out. **Awaiting delivery** marks an invoice for goods that have not arrived. **On hold** means it claims more than the order allows. Orders without a bill in Ledger work as before.
+Invoices recorded here before bills moved to Ledger stay below that list. Finish each one either here or [in Ledger](#move-an-older-invoice-to-ledger). Here, they can still be corrected and marked paid. Each one records the items amount separately from shipping, tax and other charges. Such an invoice can be paid once the value of the items received covers it, after paid and earlier invoices on the same order. Shipping, tax and other charges are recorded but are not checked against the approved order, and spend reports leave them out. **Awaiting delivery** marks an invoice for goods that have not arrived. **On hold** means it claims more than the order allows. Orders without a bill in Ledger work as before.
 
 If a file is missing or was altered, the list keeps the last bills it could trust and says why. Demo workspaces do not show bills from Ledger.
+
+### Move an older invoice to Ledger
+
+1. In Ledger, enter the bill from its order under **Bills → Orders**, with the same invoice number.
+2. Within about 15 seconds the invoice shows **In Ledger** here. It can no longer be corrected, scheduled or paid in this app, so it can't be paid twice.
+
+The two are matched by order and invoice number. Capitals don't matter. Nothing is copied, so compare the amounts. If the bill is voided in Ledger, the invoice opens here again. If an invoice was already marked paid here and its bill is still open in Ledger, **Invoices** warns you before you pay again.
 
 ## Budgets from Ledger
 

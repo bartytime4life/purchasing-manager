@@ -263,6 +263,8 @@ try {
     await wait(p, "Other apps");
     const sales = p.getByRole("link", { name: "Sales", exact: true });
     assert.equal(await sales.getAttribute("href"), "http://127.0.0.1:4360");
+    const payroll = p.locator("#otherApps tbody tr", { hasText: "Payroll" });
+    await payroll.getByText(/^(Open|Closed)$/).waitFor();
   });
   await test("verify a shipment before settling a linked return on mobile", async (t) => {
     const { base, po, change, password, dir } = await arrivalWorkspace(t, 10, {

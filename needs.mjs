@@ -362,6 +362,16 @@ export function requestNeeds(db, user, command, requirements) {
   return made.join(", ") + " · Requested for production";
 }
 
+// Production is planned in one place. Once the Production Demand Desk shares its needs, the
+// planner inside this app takes no new plan. One that is already loaded works until removed.
+export function checkPlanner(command, feed) {
+  check(
+    !["plan", "csv"].includes(command.type) || !feed?.shared(),
+    "Production is planned in the Production Demand Desk now. Change the plan there.",
+    409,
+  );
+}
+
 // Keeps the latest records in memory and says when they change.
 export function watch(read, name) {
   let records = null,

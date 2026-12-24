@@ -15,6 +15,7 @@ import {
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
@@ -23,6 +24,7 @@ import {
   budgeted,
   budgetReader,
   checkBills,
+  takenOver,
 } from "./bills.mjs";
 import { paidFor } from "./model.mjs";
 
@@ -134,6 +136,33 @@ test("new invoices and cancelling a billed order are refused", () => {
   run({ type: "invoice", id: "OLD-1" });
   run({ type: "transition", id: "PO-1001", status: "Issued" });
   cancel("PO-1003");
+});
+
+test("an old invoice moves to Ledger once its bill is entered there", () => {
+  const list = billReader(fixture, site)();
+  const db = shop();
+  db.invoices = [
+    { id: "er-5513 ", po: "PO-1001", status: "Unpaid" },
+    // The same number on another order, a void bill and one Ledger doesn't have.
+    { id: "ER-5512", po: "PO-1003", status: "Unpaid" },
+    { id: "ER-5514", po: "PO-1003", status: "Unpaid" },
+    { id: "OLD-1", po: "PO-1001", status: "Unpaid" },
+  ];
+  assert.deepEqual(
+    [...takenOver(db, list)].map(([id, b]) => [id, b.id]),
+    [["er-5513 ", "VI-0002"]],
+  );
+  for (const type of ["invoice", "pay", "schedulePayment"]) {
+    assert.throws(
+      () => checkBills(db, { type, id: "er-5513 " }, list),
+      /in Ledger now, as VI-0002/,
+    );
+    checkBills(db, { type, id: "ER-5514" }, list);
+  }
+  // Scheduling everything leaves it out, whatever the browser sent.
+  const all = { type: "scheduleBatch", elsewhere: ["OLD-1"] };
+  checkBills(db, all, list);
+  assert.deepEqual(all.elsewhere, ["er-5513 "]);
 });
 
 test("undoing a delivery finds the bills already paid for it", () => {
@@ -261,6 +290,28 @@ test("the server shows Ledger's bills and keeps them when a file is damaged", as
   assert.deepEqual(
     state.bills.rows.map((b) => b.number),
     ["ER-5512", "ER-5513"],
+  );
+
+  // An invoice from before bills moved to Ledger can't be paid in both places.
+  const file = new DatabaseSync(join(root, "purchasing", "purchasing.sqlite"));
+  const saved = file.prepare("SELECT data FROM workspace").get();
+  const old = JSON.parse(saved.data);
+  old.invoices = ["ER-5513", "OLD-1"].map((id) => ({
+    ...{ id, po, supplier: "Example Rim Co.", due: "2027-01-10" },
+    ...{ amount: 0, extras: 10, status: "Unpaid" },
+  }));
+  file
+    .prepare("UPDATE workspace SET data=?,revision=revision+1")
+    .run(JSON.stringify(old));
+  file.close();
+  state = await call("state");
+  assert.deepEqual(state.bills.taken, { "ER-5513": "VI-0002" });
+  const twice = await change({ type: "pay", id: "ER-5513" }, 409);
+  assert.match(twice.error, /in Ledger now, as VI-0002/);
+  await change({ type: "pay", id: "OLD-1" });
+  assert.deepEqual(
+    state.db.invoices.map((i) => i.status),
+    ["Unpaid", "Paid"],
   );
 
   // Undoing a delivery Ledger has paid for needs the paid bill confirmed.

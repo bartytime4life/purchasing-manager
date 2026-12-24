@@ -171,6 +171,23 @@ export function billed(db, bills) {
     );
 }
 
+// Invoices recorded here before bills moved to Ledger, and the bill that has taken each one
+// over: the same number for the same order. A void bill gives the invoice back.
+export function takenOver(db, bills) {
+  const same = (s) => s.trim().toLowerCase();
+  const found = new Map();
+  for (const i of db.invoices ?? []) {
+    const bill = bills.find(
+      (b) =>
+        b.status !== "void" &&
+        same(b.vendor_number) === same(i.id) &&
+        b.lines.some((l) => l.purchase_order === i.po),
+    );
+    if (bill) found.set(i.id, bill);
+  }
+  return found;
+}
+
 // Accounts, tax codes, bank accounts, payment runs and period closes are kept in Ledger.
 // Undoing an entry made here before that is still allowed.
 const bookkeeping = [
@@ -196,13 +213,26 @@ export function checkBooks(command) {
 }
 
 // New bills belong in Ledger, and an order it has a bill for can't be cancelled here.
-// Invoices recorded here before that can still be corrected and paid.
+// Invoices recorded here before that can still be corrected and paid, until Ledger has them.
 // Undoing a delivery that Ledger has paid for needs those bills listed in the command.
 export function checkBills(db, command, bills) {
   check(
     command.type !== "invoice" || command.id,
     "Vendor bills are recorded in Ledger now.",
   );
+  if (["invoice", "pay", "schedulePayment"].includes(command.type)) {
+    const bill = takenOver(db, bills).get(command.id);
+    return check(
+      !bill,
+      "This invoice is in Ledger now, as " +
+        bill?.id +
+        ". Correct and pay it there.",
+      409,
+    );
+  }
+  // Always set here, so a browser can't choose what is left out.
+  if (command.type === "scheduleBatch")
+    command.elsewhere = [...takenOver(db, bills).keys()];
   if (command.type === "undoReceipt") {
     const receipt = db.receipts.find((r) => r.id === command.id);
     const order = db.orders.find((o) => o.id === receipt?.po);
@@ -236,7 +266,13 @@ export function watchBills(dir, site) {
     ...feed,
     view: (db) =>
       feed.shared()
-        ? { error: feed.error(), rows: billed(db, feed.records()) }
+        ? {
+            error: feed.error(),
+            rows: billed(db, feed.records()),
+            taken: Object.fromEntries(
+              [...takenOver(db, feed.records())].map(([id, b]) => [id, b.id]),
+            ),
+          }
         : null,
   };
 }

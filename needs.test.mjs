@@ -381,6 +381,16 @@ test("the server shows new needs, requests them and shares the link", async (t) 
   assert.equal(state.needs.error, null);
   assert.equal(state.needs.rows.length, 6);
   assert.ok(state.needs.rows.every((r) => !r.stocked && r.left === r.qty));
+  // The planner inside this app takes no plan beside the desk's.
+  const demo = new URL("./desk/demo.json", import.meta.url);
+  const plan = JSON.parse(readFileSync(demo));
+  for (const c of [{ type: "plan", plan }, { type: "csv", csv: "" }])
+    assert.match(
+      (await change(c, 409)).error,
+      /planned in the Production Demand Desk now/,
+    );
+  assert.equal((await call("desk/state")).closed, true);
+  assert.equal((await call("apps")).open.payroll, false);
   state = await change({
     type: "inventory",
     data: {

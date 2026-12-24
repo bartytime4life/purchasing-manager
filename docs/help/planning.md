@@ -19,7 +19,7 @@ Leave deliveries that you ordered here out of the plan file. The app adds them b
 Stock, deliveries and issued orders update the plan by themselves, so a row disappears once it is covered. **Export plan** saves a copy, and **Remove plan** takes it out without touching your items or orders.
 
 > [!TIP]
-> The separate [Production Demand Desk](connect-the-suite.md#production-demand-desk) app does more: it takes customer orders from Sales and sends each production need straight to **Requisitions**. Use that one if you run the whole suite.
+> The separate [Production Demand Desk](connect-the-suite.md#production-demand-desk) app does more: it takes customer orders from Sales and sends each production need straight to **Requisitions**. Use that one if you run the whole suite. Once it shares its needs, no new plan can be loaded here.
 
 ## Demand intelligence
 

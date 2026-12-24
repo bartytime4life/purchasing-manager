@@ -716,13 +716,16 @@ function displayTwin(inventory, data, expanded) {
     "Scenario status",
   );
 }
+const moved =
+  "Production is planned in the separate Production Demand Desk now, so no new plan can be loaded here.";
 function display(data) {
   if (state && data.revision < state.revision) return;
   // The plan was removed, so clear every panel built from it.
   if (state?.plan && !data.plan) return location.reload();
   state = data;
   const edit = ["Admin", "Planner"].includes(data.user.role);
-  for (const id of ["file", "reset"]) $(id).disabled = !edit;
+  // Set once the separate Production Demand Desk plans for this site.
+  for (const id of ["file", "reset"]) $(id).disabled = !edit || data.closed;
   for (const id of ["uplift", "delay"]) $(id).disabled = !edit || !data.plan;
   $("badge").textContent = "LIVE · " + data.user.name + " · " + data.user.role;
   $("uplift").value = data.scenario.uplift;
@@ -733,8 +736,9 @@ function display(data) {
   decisions.clear();
   for (const [k, v] of Object.entries(data.decisions)) decisions.set(k, v);
   if (!plan) {
-    $("status").textContent =
-      "No shared plan. An administrator or planner can load a plan or demo.";
+    $("status").textContent = data.closed
+      ? moved
+      : "No shared plan. An administrator or planner can load a plan or demo.";
     return;
   }
   $("status").textContent =
@@ -742,7 +746,8 @@ function display(data) {
     " · " +
     data.included.length +
     " linked orders" +
-    (data.skipped.length ? " · Check " + data.skipped.join(", ") : "");
+    (data.skipped.length ? " · Check " + data.skipped.join(", ") : "") +
+    (data.closed ? " · " + moved : "");
   render();
   let inventory = $("inventory");
   if (!inventory) {

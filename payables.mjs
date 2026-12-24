@@ -144,7 +144,10 @@ export function payableAction(db, user, c, runId) {
   if (c.type === "scheduleBatch") {
     const selected = db.invoices.filter(
       (a) =>
-        a.status === "Unpaid" && !a.scheduled && !invoiceIssues(db, a).length,
+        a.status === "Unpaid" &&
+        !a.scheduled &&
+        !c.elsewhere?.includes(a.id) &&
+        !invoiceIssues(db, a).length,
     );
     check(selected.length, "No unscheduled matched invoices.");
     for (const a of selected) schedule(db, user, a, suggested(a, today));

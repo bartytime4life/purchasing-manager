@@ -35,11 +35,11 @@ import {
 } from "./workflow.mjs";
 import { dailyBackup, database, outboxPlace } from "./snapshot.mjs";
 import { createOutbox, numberSuppliers } from "./outbox.mjs";
-import { requestNeeds, watchNeeds } from "./needs.mjs";
+import { checkPlanner, requestNeeds, watchNeeds } from "./needs.mjs";
 import { checkArrival, watchArrivals } from "./arrivals.mjs";
 import { settleReturn, watchReturns } from "./returns.mjs";
 import { checkBills, checkBooks, watchBills, watchBudgets } from "./bills.mjs";
-import { addresses, siblings } from "./apps.mjs";
+import { addresses, openNow, siblings } from "./apps.mjs";
 const sql = new DatabaseSync(database);
 sql.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000;
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT NOT NULL,login TEXT UNIQUE NOT NULL,role TEXT NOT NULL,hash TEXT NOT NULL,active INTEGER DEFAULT 1);
@@ -665,6 +665,7 @@ function snapshot(user, desk = false) {
       ),
       revision,
       user,
+      closed: !!needs?.shared() && !db.demo,
       currency: db.currency,
       scenario: db.scenario,
       plan: db.sync?.plan,
@@ -966,6 +967,8 @@ export async function api(req, res, path) {
       });
     if (!post && ["/api/state", "/api/desk/state"].includes(path))
       return send(200, snapshot(user, desk));
+    if (!post && path === "/api/apps")
+      return send(200, { open: needs && !tour ? await openNow(links) : {} });
     if (post && path === "/api/logout") {
       run("DELETE FROM sessions WHERE token=?", token);
       res.setHeader(
@@ -1137,6 +1140,7 @@ export async function api(req, res, path) {
         if (!db.demo && (v.type === "submitBill" || (v.type === "reviewBill" && v.data?.accept)))
           check(false, "Vendor bills are recorded in Ledger now.");
         if (!db.demo) checkBooks(v);
+        if (!db.demo) checkPlanner(v, needs);
         const recordAlerts = alerts.watch(db);
         const link = ["linkArrival", "unlinkArrival"].includes(v.type);
         const postArrival = v.type === "receive" && v.arrival !== undefined;
@@ -1176,7 +1180,10 @@ export async function api(req, res, path) {
           if (
             bills &&
             !db.demo &&
-            ["transition", "undoReceipt"].includes(v.type)
+            [
+              ...["transition", "undoReceipt"],
+              ...["invoice", "pay", "schedulePayment", "scheduleBatch"],
+            ].includes(v.type)
           )
             bills.refresh();
           if (!db.demo || v.type !== "invoice") checkBills(db, v, bills && !db.demo ? bills.records() : []);

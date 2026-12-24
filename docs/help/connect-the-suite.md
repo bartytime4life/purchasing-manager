@@ -84,13 +84,13 @@ Purchasing Manager and Shipping & Receiving share as soon as they know the folde
 3. Turn on **Settings → Export files**. Only one desk can publish for a site, and that choice is permanent.
 4. Open **Purchasing** and choose **Use Purchasing Manager**, so that the desk plans with your real stock.
 
-Purchasing Manager also has a smaller planner of its own, under **Demand Desk** in the sidebar. Plan each material in one of the two, not in both.
+Purchasing Manager also has a smaller planner of its own, under **Demand Desk** in the sidebar. Once the Production Demand Desk shares its needs, that planner takes no new plan, so nothing is bought twice. A plan that is already loaded keeps working but can't be replaced. Plan its materials in the Production Demand Desk, then choose **Remove plan**. **Demand intelligence**, production capacity and the digital twin work from that plan, so they stop when you remove it.
 
 #### Ledger
 
 1. Open **Ledger**. With the shared folder set, it starts in the edition that works with the other apps.
 2. Create the company, then choose **Settings → Purchasing Manager → Read orders**.
-3. Enter vendor bills under **Bills → Orders** from now on. Purchasing Manager shows them, and does not take new bills itself.
+3. Enter vendor bills under **Bills → Orders** from now on. Purchasing Manager shows them, and does not take new bills itself. [Invoices you recorded here earlier](../reference/shared-files.md#move-an-older-invoice-to-ledger) can move there too.
 4. To see a budget from Ledger here, open it there under **Budgets** and tick the box that shares it. It is then listed under [Budgets](budgets-and-reports.md#budgets-from-ledger).
 
 #### Shipping & Receiving
@@ -107,7 +107,7 @@ Nothing to turn on. **Operations** lists what doesn't agree between the apps. **
 
 #### Maintenance
 
-[Maintenance](https://github.com/bartytime4life/Maintenance-) is a separate desk for looking after machines, with equipment, recurring jobs and spare parts. The suite installer doesn't include it. When a spare runs low, someone there can send a task to the buyer in Workflow. The buyer then makes the request here, because Maintenance orders nothing itself. [Its guide](https://github.com/bartytime4life/Maintenance-/blob/main/plant/README.md) shows how to connect it to Workflow.
+[Maintenance](https://github.com/bartytime4life/Maintenance) looks after machines, with equipment, recurring jobs and spare parts. When a spare runs low, someone there can send a task to the buyer in Workflow. The buyer then makes the request here, because Maintenance orders nothing itself. [Its guide](https://github.com/bartytime4life/Maintenance#readme) shows how to connect it to Workflow.
 
 ## Check the connection
 
@@ -120,7 +120,10 @@ In Purchasing Manager, open **Settings**. **Other apps** lists each one with the
 | Its shared files are read here | Connected. |
 | Has shared nothing yet | The app hasn't been opened since you set the folder, or its sharing isn't turned on. |
 | Reads what this app shares | It only reads, so there is nothing to receive. |
+| Keeps its own records | It is part of the suite but exchanges nothing with this app. The link is there to open it. |
 | A message in red | The files could not be used. The message says why, and [When something goes wrong](troubleshooting.md#shared-files) has the usual answers. |
+
+**On this PC** says whether each app is open right now. **Mainspring**, the page that starts and opens every app of B.A.R.T.A, is listed while it is open.
 
 **Records last shared** shows when this app last wrote its own files.
 

@@ -624,7 +624,27 @@ const pending = () => [
 ];
 const late = (o) => open(o) && o.due < day();
 const expiring = (o) => o.summary?.status === "Expiring";
-const held = (i) => invoiceStatus(db, i) === "On hold";
+// The bill in Ledger that took over an invoice recorded here before.
+const ledgerBill = (i) => bills?.rows.find((b) => b.id === bills.taken[i.id]);
+const unpaidHere = (i) => i.status !== "Paid" && !ledgerBill(i);
+const held = (i) => !ledgerBill(i) && invoiceStatus(db, i) === "On hold";
+// Production is planned in one place: in the Production Demand Desk once it shares its needs.
+const deskAddress = () => apps?.find((a) => a.app === "desk")?.url;
+const planner = () => [
+  needs ? "Open Production Demand Desk" : "Open Demand Desk",
+  () =>
+    !needs
+      ? (location.href = "/desk/")
+      : deskAddress()
+        ? window.open(deskAddress(), "_blank", "noopener")
+        : toast("Open Production Demand Desk at its own address."),
+];
+const planFirst = (what) =>
+  needs
+    ? "<p>Production is planned in the Production Demand Desk. " +
+      what +
+      " needs a plan in this app, and only one that was loaded earlier still works.</p>"
+    : "";
 function alerts() {
   const plans = (db.twinPlans || []).filter((p) => !p.archived);
   const reviews =
@@ -786,7 +806,7 @@ function alerts() {
       "calendar-clock",
       "Scheduled payments due",
       db.invoices.filter(
-        (i) => i.status !== "Paid" && i.scheduled && i.scheduled <= day(),
+        (i) => unpaidHere(i) && i.scheduled && i.scheduled <= day(),
       ).length,
       "Invoices",
       "Payment due",
@@ -914,6 +934,18 @@ function dueByWeek(unpaid, left) {
     "</div>"
   );
 }
+// Invoices already paid here that someone entered in Ledger as well.
+function paidTwice() {
+  const twice = db.invoices.filter((i) => {
+    const b = i.status === "Paid" && ledgerBill(i);
+    return b && b.total > b.paid + b.credited;
+  });
+  return twice.length
+    ? '<p class="danger">Already marked paid here, and open in Ledger too: ' +
+      esc(twice.map((i) => i.id).join(", ")) +
+      ". Check before you pay again.</p>"
+    : "";
+}
 // Vendor bills and payments are recorded in Ledger, and shown here.
 function ledgerBills() {
   const rows = bills?.rows ?? [];
@@ -937,6 +969,7 @@ function ledgerBills() {
         esc(bills.error) +
         " The list below may be out of date.</p>"
       : "") +
+    paidTwice() +
     (!bills
       ? "<p>Vendor bills and payments are recorded in Ledger, so nothing is entered twice. To see them here, give both apps the same shared data folder. Then in Ledger choose <b>Settings → Purchasing Manager → Read orders</b>.</p>"
       : rows.length
@@ -976,11 +1009,16 @@ function ledgerBills() {
     "</section>"
   );
 }
-function billDetail(b) {
+function billDetail(b, i) {
   const left = Math.max(0, b.total - b.paid - b.credited);
   show(
     "Bill " + b.number,
-    '<div class="split"><h3>' +
+    (i
+      ? '<p class="wide">Recorded here before for ' +
+        money(payable(i)) +
+        ". It is now corrected and paid in Ledger. If the bill is voided there, the invoice opens here again.</p>"
+      : "") +
+      '<div class="split"><h3>' +
       esc(b.supplier) +
       "</h3>" +
       badge(b.status) +
@@ -2099,8 +2137,8 @@ const tones = {
     ...["Reviewed", "Signed"],
   ],
   blue: [
-    ...["Counting", "In progress", "In transit", "Open", "Partly paid"],
-    ...["Scheduled", "Sourcing", "Upcoming"],
+    ...["Counting", "In Ledger", "In progress", "In transit", "Open"],
+    ...["Partly paid", "Scheduled", "Sourcing", "Upcoming"],
   ],
   purple: ["Issued", "Requested"],
   red: ["Expired", "High", "On hold", "Overdue", "Rejected", "Revised"],
@@ -5046,7 +5084,7 @@ function listing() {
     "Purchase orders": ["New purchase order", () => editor("PO")],
     Suppliers: ["Add supplier", () => vendorForm()],
     Contracts: ["New contract", () => contractForm()],
-    Demand: ["Open Demand Desk", () => (location.href = "/desk/")],
+    Demand: planner(),
   };
   const action = create[page],
     [head, rows] = records(page);
@@ -5101,8 +5139,10 @@ function listing() {
           ? btn("Export plan", exportPlan, "download") +
             (can("Planner") ? btn("Remove plan", removePlan) : "")
           : "") +
-        btn("Import CSV", () => $("#file").click(), "upload") +
-        '<input hidden id="file" type="file" accept=".csv">'
+        (needs
+          ? ""
+          : btn("Import CSV", () => $("#file").click(), "upload") +
+            '<input hidden id="file" type="file" accept=".csv">')
       : "") +
     (page === "Suppliers" && can("Buyer")
       ? btn("Import list", () => importList("suppliers"), "upload")
@@ -5136,7 +5176,11 @@ function listing() {
     (page === "Invoices"
       ? ledgerBills() +
         (db.invoices.length
-          ? "<h2>Recorded here before Ledger</h2><p>Unpaid ones can still be corrected and marked paid here. Don't enter them in Ledger as well.</p>"
+          ? "<h2>Recorded here before Ledger</h2><p>" +
+            (bills
+              ? "To finish an unpaid one in Ledger, enter it there under <b>Bills → Orders</b> with the same invoice number. It then shows <b>In Ledger</b> and can't be paid here as well. You can also still correct it and mark it paid here."
+              : "Unpaid ones can still be corrected and marked paid here. Don't enter them in Ledger as well.") +
+            "</p>"
           : "")
       : "") +
     (page === "Traceability"
@@ -5173,11 +5217,21 @@ function listing() {
             (db.sync.skipped.length
               ? " · Review exclusions " + esc(db.sync.skipped.join(", "))
               : "")
-          : "Open Demand Desk to load a shared plan.") +
-        "<br>Demand updates automatically. Select a material to review it or create a requisition.</p>"
+          : needs
+            ? "Production is planned in the Production Demand Desk."
+            : "Open Demand Desk to load a shared plan.") +
+        (needs
+          ? db.plan
+            ? "<br><b>This plan is no longer updated.</b> The Production Demand Desk plans for this site now. Remove this plan once its materials are planned there, so nothing is bought twice.</p>"
+            : "</p><p>What it needs is listed under <b>Requisitions</b>, ready to request.</p>" +
+              btn("Needed by production", () => go("Requisitions"), "factory")
+          : "<br>Demand updates automatically. Select a material to review it or create a requisition.</p>")
       : "") +
     '<section class="card table"' +
-    (page === "Invoices" && !db.invoices.length ? " hidden" : "") +
+    ((page === "Invoices" && !db.invoices.length) ||
+    (page === "Demand" && needs && !db.demand.length)
+      ? " hidden"
+      : "") +
     '><div class="toolbar"><input id="q" placeholder="Search ' +
     page.toLowerCase() +
     '…" value="' +
@@ -7908,8 +7962,10 @@ function forecastDashboard() {
     state = db.prediction;
   if (!t) {
     $("main").innerHTML =
-      "<h1>Demand intelligence</h1><p>Load a shared production plan to start forecasting.</p>" +
-      btn("Open Demand Desk", () => (location.href = "/desk/"));
+      "<h1>Demand intelligence</h1>" +
+      (planFirst("Demand intelligence") ||
+        "<p>Load a shared production plan to start forecasting.</p>") +
+      btn(...planner());
     return;
   }
   const trained = t.products.filter((p) => !p.reason).length;
@@ -8320,8 +8376,9 @@ function showTwin(settings = db.scenario, saved = null) {
   if (!t)
     return show(
       "Digital twin",
-      "<p>Load a production plan in Demand Desk to start.</p>" +
-        btn("Open Demand Desk", () => (location.href = "/desk/")) +
+      (planFirst("The digital twin") ||
+        "<p>Load a production plan in Demand Desk to start.</p>") +
+        btn(...planner()) +
         scenarios
           .map((p) => btn(p.id + " · " + p.name, () => showTwin(null, p)))
           .join(""),
@@ -10804,7 +10861,7 @@ function invoiceRows() {
       "Status",
     ],
     db.invoices.map((i) => {
-      const s = !i.lines ? invoiceStatus(db, i) :
+      const s = ledgerBill(i) && i.status !== "Paid" ? "In Ledger" : !i.lines ? invoiceStatus(db, i) :
         i.status === "Paid"
           ? "Paid"
           : held(i)
@@ -10829,11 +10886,11 @@ function invoiceRows() {
         () => invoiceForm(i),
         s,
         [
-          i.status !== "Paid" && i.due < day() ? "Overdue" : "",
-          i.status !== "Paid" && i.scheduled && i.scheduled <= day()
+          unpaidHere(i) && i.due < day() ? "Overdue" : "",
+          unpaidHere(i) && i.scheduled && i.scheduled <= day()
             ? "Payment due"
             : "",
-          i.status !== "Paid" && discountCents(i, day())
+          unpaidHere(i) && discountCents(i, day())
             ? "Discount available"
             : "",
         ].join(" "),
@@ -10932,7 +10989,9 @@ function paymentEstimate(i, date) {
   return { amount, discount: amount - convertCents(full - saved, rate) };
 }
 function schedulePreview() {
-  const rows = db.cash.rows.filter((e) => e.stage === "ready");
+  const rows = db.cash.rows.filter(
+    (e) => e.stage === "ready" && !ledgerBill(e),
+  );
   if (!rows.length) return toast("No unscheduled matched invoices.");
   const list = rows.map((e) => {
     const i = db.invoices.find((i) => i.id === e.id);
@@ -11942,7 +12001,7 @@ const booksHere = () =>
   !!db.runs?.length ||
   !!db.journals?.some((j) => j.kind !== "Landed");
 function apOverview() {
-  const bills = db.invoices.filter((i) => i.status !== "Paid"),
+  const bills = db.invoices.filter(unpaidHere),
     books = booksHere();
   // Orders in another currency still need a rate.
   const rates =
@@ -12059,6 +12118,8 @@ function settle(i) {
   }
 }
 function invoiceForm(i, order) {
+  const bill = i && ledgerBill(i);
+  if (bill && i.status !== "Paid") return billDetail(bill, i);
   if (i && !i.lines) return legacyInvoice(i);
   const eligible = db.orders.filter(
     (o) => committed(o) && !db.invoices.some((a) => a.po === o.id && i !== a),
@@ -12719,22 +12780,40 @@ function policyForm() {
       }),
   );
 }
+// Which apps are open on this PC. Asked for again when Settings is shown.
+let running = {},
+  asked = 0;
+async function askRunning() {
+  if (Date.now() - asked < 5000) return;
+  asked = Date.now();
+  const found = await api("apps").catch(() => null);
+  if (!found || JSON.stringify(found.open) === JSON.stringify(running)) return;
+  running = found.open;
+  const old = $("#otherApps");
+  if (old) old.outerHTML = otherApps();
+}
 // The other apps of this site. Some only read this app's files.
 function otherApps() {
   if (!apps) return "";
+  askRunning();
+  // The sample company has no real apps to ask.
+  const told = Object.keys(running).length;
+  // Open, or on another computer that can't be asked.
+  const known = (app) => app in running && running[app] !== false;
   const state = (a) =>
     a.error
       ? '<span class="danger">' + esc(a.error) + "</span>"
       : !a.reads
-        ? "Reads what this app shares"
+        ? a.about
         : a.shared
           ? "Its shared files are read here"
           : "Has shared nothing yet";
   return (
-    '<section class="card table"><div class="split"><h2>Other apps</h2></div>' +
+    '<section class="card table" id="otherApps"><div class="split"><h2>Other apps</h2></div>' +
     table([
-      ["App", "Shared files"],
-      apps.map((a) =>
+      ["App", "Shared files", ...(told ? ["On this PC"] : [])],
+      // Not every PC has the front door, so it is only listed where it can be opened.
+      apps.filter((a) => a.app !== "mainspring" || (a.url && known(a.app))).map((a) =>
         row([
           a.url
             ? '<a class="link" target="_blank" rel="noopener" href="' +
@@ -12744,6 +12823,9 @@ function otherApps() {
               "</a>"
             : esc(a.name),
           state(a),
+          ...(told
+            ? [running[a.app] == null ? "—" : running[a.app] ? "Open" : "Closed"]
+            : []),
         ]),
       ),
     ]) +
