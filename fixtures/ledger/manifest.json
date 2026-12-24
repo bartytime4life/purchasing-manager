@@ -1,5 +1,5 @@
 {
- "spec": "0.2.1",
+ "spec": "0.2.3",
  "site": "prairie-test",
  "module": "ledger",
  "files": [
@@ -32,6 +32,18 @@
    "bytes": 636,
    "sha256": "cb90dd6355cc89c6a988e38c86e8867e0a0ba79b10735cefa1e56e6c763ec4fc",
    "records": 1
+  },
+  {
+   "name": "ledger.budget.000001.jsonl",
+   "bytes": 1349,
+   "sha256": "aa6a33b14986d823bc7379e8565f460d3f3045c818f4df685c31373b5fe50c57",
+   "records": 3
+  },
+  {
+   "name": "ledger.budget.000002.jsonl",
+   "bytes": 906,
+   "sha256": "74cdcd807d5db68e467873637e54da9be69db07e9c021bd46f5edcb341b45fc2",
+   "records": 2
   }
  ]
 }

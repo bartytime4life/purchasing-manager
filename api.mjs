@@ -38,7 +38,7 @@ import { createOutbox, numberSuppliers } from "./outbox.mjs";
 import { requestNeeds, watchNeeds } from "./needs.mjs";
 import { checkArrival, watchArrivals } from "./arrivals.mjs";
 import { settleReturn, watchReturns } from "./returns.mjs";
-import { checkBills, checkBooks, watchBills } from "./bills.mjs";
+import { checkBills, checkBooks, watchBills, watchBudgets } from "./bills.mjs";
 import { addresses, siblings } from "./apps.mjs";
 const sql = new DatabaseSync(database);
 sql.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000;
@@ -175,11 +175,18 @@ const returns =
 // The vendor bills Ledger keeps for this app's orders. Also only read.
 const bills =
   outboxPlace?.site && watchBills(outboxPlace.ledger, outboxPlace.site);
+// The budgets someone chose to share in Ledger. They limit nothing here.
+const ledgerBudgets =
+  outboxPlace?.site && watchBudgets(outboxPlace.ledger, outboxPlace.site);
 const links = addresses(process.env);
 // Changes whenever another app shares something new.
 const feedVersion = () =>
   needs
-    ? needs.version() + arrivals.version() + returns.version() + bills.version()
+    ? needs.version() +
+      arrivals.version() +
+      returns.version() +
+      bills.version() +
+      ledgerBudgets.version()
     : 0;
 if (needs)
   setInterval(() => {
@@ -187,6 +194,7 @@ if (needs)
     arrivals.refresh();
     returns.refresh();
     bills.refresh();
+    ledgerBudgets.refresh();
   }, 15000).unref();
 let held = [];
 let staged = false;
@@ -788,12 +796,13 @@ function snapshot(user, desk = false) {
     arrivals: arrivals && !db.demo ? arrivals.view(db) : null,
     returns: returns && !db.demo ? returns.view(db) : null,
     bills: bills && !db.demo ? bills.view(db) : null,
+    ledgerBudgets: ledgerBudgets && !db.demo ? ledgerBudgets.view() : null,
     apps:
       needs && !db.demo
         ? siblings(tour ? {} : links, {
             desk: [needs, needs.demand],
             shipping: [arrivals, returns],
-            ledger: [bills],
+            ledger: [bills, ledgerBudgets],
           })
         : null,
     feedVersion: feedVersion(),

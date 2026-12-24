@@ -1,7 +1,8 @@
-// Vendor bills are read from files made by Ledger (fixtures/ledger). They are never
+// Vendor bills and budgets are read from files made by Ledger (fixtures/ledger). They are never
 // entered here, and an order Ledger has a bill for must not be cancelled.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import {
   appendFileSync,
@@ -16,7 +17,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { billed, billReader, checkBills } from "./bills.mjs";
+import {
+  billed,
+  billReader,
+  budgeted,
+  budgetReader,
+  checkBills,
+} from "./bills.mjs";
 import { paidFor } from "./model.mjs";
 
 const site = JSON.parse(
@@ -63,6 +70,59 @@ test("a bill settled by a credit is not called paid", () => {
     "Credited",
   );
   assert.equal(status({ status: "approved", paid: 0 }), "To pay");
+});
+
+test("budgets shared by Ledger are shown at their newest amount", () => {
+  const list = budgetReader(fixture, site)();
+  assert.equal(list.length, 3);
+  // One raised to 130,000 since, and one Ledger stopped sharing.
+  assert.deepEqual(
+    budgeted(list).map((b) => [b.account, b.name, b.start, b.end, b.amount]),
+    [
+      ["1200", "Inventory", "2026-07-01", "2026-12-31", 45000.5],
+      ["5000", "Cost of goods sold", "2026-01-01", "2026-12-31", 130000],
+    ],
+  );
+});
+
+test("a budget that breaks the shared rules is refused", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "pm-budget-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const [good] = budgetReader(fixture, site)();
+  const read = (change) => {
+    const record = { ...good, ...change };
+    const body = JSON.stringify({
+      ...{ site: site.site, module: "ledger", type: "budget" },
+      ...{ id: record.id, rev: 1, record },
+    });
+    const name = "ledger.budget.000001.jsonl";
+    writeFileSync(join(dir, name), body);
+    const file = {
+      ...{ name, records: 1, bytes: Buffer.byteLength(body) },
+      sha256: createHash("sha256").update(body).digest("hex"),
+    };
+    writeFileSync(
+      join(dir, "manifest.json"),
+      JSON.stringify({
+        ...{ spec: "0.2.3", site: site.site, module: "ledger" },
+        files: [file],
+      }),
+    );
+    return budgetReader(dir, site)();
+  };
+  assert.equal(read({}).length, 1);
+  assert.equal(budgeted(read({ name: undefined }))[0].name, "");
+  for (const [change, message] of [
+    [{ account: 5000 }, /account is not valid/],
+    [{ account: "5" }, /account is not valid/],
+    [{ amount: 12.5 }, /not in whole cents/],
+    [{ amount: -1 }, /not in whole cents/],
+    [{ currency: "EUR" }, /currency is not supported/],
+    [{ period_end: "2025-12-31" }, /date is not valid/],
+    [{ period_start: "2026-02-30" }, /date is not valid/],
+    [{ period_end: undefined }, /field is missing/],
+  ])
+    assert.throws(() => read(change), message);
 });
 
 test("new invoices and cancelling a billed order are refused", () => {
@@ -224,4 +284,15 @@ test("the server shows Ledger's bills and keeps them when a file is damaged", as
   state = await call("state");
   assert.match(state.bills.error, /contents changed after it was written/);
   assert.equal(state.bills.rows.length, 2);
+
+  // Budgets come with the next look at the folder, and a damaged bill doesn't hide them.
+  for (let n = 0; !state.ledgerBudgets && n < 100; n++) {
+    await new Promise((r) => setTimeout(r, 200));
+    state = await call("state");
+  }
+  assert.equal(state.ledgerBudgets.error, null);
+  assert.deepEqual(
+    state.ledgerBudgets.rows.map((b) => b.name),
+    ["Inventory", "Cost of goods sold"],
+  );
 });

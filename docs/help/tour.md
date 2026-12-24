@@ -64,7 +64,7 @@ Read more in [Receiving and quality](receiving-and-quality.md) and [Stock, count
 | Page | What it is for |
 | --- | --- |
 | **Invoices** | The bills Ledger holds for your orders, with their due dates and status. |
-| **Budgets** | Department budgets, what is reserved, committed and still free. |
+| **Budgets** | Department budgets, what is reserved, committed and still free. Also the budgets that Ledger shares. |
 | **Reports** | Spend over time, and by supplier, category and project. |
 | **Activity** | The latest 1,000 events: who did what, and when. |
 

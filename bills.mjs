@@ -1,5 +1,6 @@
 // Vendor bills and payments are kept in Ledger. This reads the bills Ledger shares for
-// this app's orders, as described in docs/alignment/outbox.md, and only shows them.
+// this app's orders and its budgets, as described in docs/alignment/outbox.md, and only
+// shows them.
 import { readFileSync } from "node:fs";
 import { date, need, object, reader, watch, whole } from "./needs.mjs";
 import { paidFor } from "./model.mjs";
@@ -15,6 +16,7 @@ const spec = (name) =>
 const { common, records: required } = spec("records");
 const statuses = spec("statuses").records.vendor_invoice;
 const { supported_now: currencies } = spec("conventions").money;
+const accounts = RegExp(spec("ids").other_formats.account.pattern);
 const text = (v) => typeof v === "string" && v.length <= 500;
 
 function valid(r) {
@@ -63,6 +65,56 @@ export const billReader = (dir, site) =>
     id: /^VI-\d{4,9}$/,
     valid,
   });
+
+// The shared rules list no statuses for budgets. Ledger uses active and inactive.
+function validBudget(r) {
+  need(
+    [...common, ...required.budget].every((f) => Object.hasOwn(r, f)),
+    "a required field is missing",
+  );
+  need(text(r.status), "its status is not valid");
+  need(
+    typeof r.account === "string" && accounts.test(r.account),
+    "its account is not valid",
+  );
+  need((r.name ?? null) === null || text(r.name), "its name is not valid");
+  need(
+    date(r.period_start) &&
+      date(r.period_end) &&
+      r.period_start <= r.period_end,
+    "a date is not valid",
+  );
+  need(whole(r.amount), "its amount is not in whole cents");
+  need(currencies.includes(r.currency), "its currency is not supported");
+}
+
+export const budgetReader = (dir, site) =>
+  reader(dir, site, {
+    module: "ledger",
+    type: "budget",
+    id: /^BUD-\d{4,9}$/,
+    valid: validBudget,
+  });
+
+// The budgets Ledger still shares, by account and then period.
+export const budgeted = (budgets) =>
+  budgets
+    .filter((b) => b.status === "active")
+    .map((b) => ({
+      id: b.id,
+      account: b.account,
+      name: b.name ?? "",
+      start: b.period_start,
+      end: b.period_end,
+      amount: b.amount / 100,
+      currency: b.currency,
+    }))
+    .sort(
+      (a, b) =>
+        a.account.localeCompare(b.account) ||
+        a.start.localeCompare(b.start) ||
+        a.id.localeCompare(b.id),
+    );
 
 const words = {
   draft: "Draft",
@@ -185,6 +237,17 @@ export function watchBills(dir, site) {
     view: (db) =>
       feed.shared()
         ? { error: feed.error(), rows: billed(db, feed.records()) }
+        : null,
+  };
+}
+
+export function watchBudgets(dir, site) {
+  const feed = watch(budgetReader(dir, site), "Ledger budgets");
+  return {
+    ...feed,
+    view: () =>
+      feed.shared()
+        ? { error: feed.error(), rows: budgeted(feed.records()) }
         : null,
   };
 }

@@ -37,6 +37,7 @@ let backup = null,
   arrivals = null,
   returns = null,
   bills = null,
+  ledgerBudgets = null,
   apps = null,
   feedVersion,
   period = 30,
@@ -205,7 +206,8 @@ async function api(path, body) {
 function accept(state) {
   if (revision > state.revision) return;
   ({ user, revision, users, roles, db, backup, shared } = state);
-  ({ needs, arrivals, returns, bills, apps, feedVersion } = state);
+  ({ needs, arrivals, returns, bills, ledgerBudgets, apps, feedVersion } =
+    state);
   stale = false;
   document.body.classList.remove("locked");
   render();
@@ -276,7 +278,8 @@ async function save(command) {
           ),
         );
       ({ user, revision, users, roles, db, backup, shared } = latest);
-      ({ needs, arrivals, returns, bills, apps, feedVersion } = latest);
+      ({ needs, arrivals, returns, bills, ledgerBudgets, apps, feedVersion } =
+        latest);
       behind = true;
     }
   }
@@ -2097,12 +2100,12 @@ const tones = {
   ],
   blue: [
     ...["Counting", "In progress", "In transit", "Open", "Partly paid"],
-    ...["Scheduled", "Sourcing"],
+    ...["Scheduled", "Sourcing", "Upcoming"],
   ],
   purple: ["Issued", "Requested"],
   red: ["Expired", "High", "On hold", "Overdue", "Rejected", "Revised"],
   gray: [
-    ...["Cancelled", "Depleted", "Disabled", "Draft", "Terminated"],
+    ...["Cancelled", "Depleted", "Disabled", "Draft", "Ended", "Terminated"],
     ...["Unreviewed", "Void", "Withdrawn"],
   ],
 };
@@ -3920,6 +3923,49 @@ function budgetUse(balances) {
         "</div></section>"
     : "";
 }
+// Ledger's budgets are for accounts, not departments, so they are only shown here.
+// How much of one is used is known only in Ledger.
+function accountBudgets() {
+  if (!ledgerBudgets) return "";
+  const { error, rows } = ledgerBudgets;
+  const today = day();
+  const state = (b) =>
+    b.end < today ? "Ended" : b.start > today ? "Upcoming" : "Active";
+  const order = ["Active", "Upcoming", "Ended"];
+  const list = rows
+    .map((b) => ({ ...b, state: state(b) }))
+    .sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
+  return (
+    '<section class="card table needs"><div class="toolbar"><h2>Budgets in Ledger</h2></div>' +
+    (error
+      ? '<p class="danger">The budgets from Ledger could not be used: ' +
+        esc(error) +
+        " The list below may be out of date.</p>"
+      : "") +
+    (list.length
+      ? "<p>Set in Ledger for whole accounts. They don't limit orders here. Ledger shows how much of each is used.</p>" +
+        shortlist(
+          "ledgerBudgets",
+          [
+            ["Account", "Period", "Amount", "Status"],
+            list.map((b) =>
+              row([
+                esc(b.account + (b.name ? " · " + b.name : "")),
+                date(b.start) + " – " + date(b.end),
+                money(b.amount, 2, b.currency),
+                badge(b.state),
+              ]),
+            ),
+          ],
+          12,
+          render,
+        )
+      : error
+        ? ""
+        : '<p class="empty">Ledger shares no budgets. To show one here, open it in Ledger under Budgets and tick the box that shares it with the other apps.</p>') +
+    "</section>"
+  );
+}
 const counts = () => db.counts || [];
 const pendingCounts = () =>
   counts().filter((a) => a.status === "Pending approval");
@@ -5073,7 +5119,7 @@ function listing() {
         "</div>"
       : "") +
     (page === "Invoices" ? apOverview() : "") +
-    (page === "Budgets" ? budgetOverview() : "") +
+    (page === "Budgets" ? budgetOverview() + accountBudgets() : "") +
     (page === "Sourcing" ? sourcingOverview() : "") +
     (page === "Contracts"
       ? "<p>Submit drafts for " +

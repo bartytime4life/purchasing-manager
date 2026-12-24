@@ -26,8 +26,13 @@ The delivery date decides which period an order belongs to. Rejecting, withdrawi
 
 **Financial forecast** adds what your production plan will still need to what is already ordered, month by month. It shows the gap while you can still do something about it.
 
-> [!NOTE]
-> These budgets cover purchases made here. Your books, and any budgets you keep in Ledger, stay in Ledger.
+### Budgets from Ledger
+
+Ledger keeps budgets of its own, each for one account in the books, such as Inventory. When someone there shares one, **Budgets in Ledger** lists it on this page with its period and amount.
+
+These are here to look at. They don't limit orders, and only the department budgets above can do that. How much of one is used is shown in Ledger, because this app doesn't see everything posted to an account.
+
+To share one, open it in Ledger under **Budgets** and tick **Share with Production Demand Desk and the other apps**. Both apps need to be [connected](connect-the-suite.md#ledger) first.
 
 ## Reports
 

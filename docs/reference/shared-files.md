@@ -11,7 +11,7 @@ No app opens another's database.
 | [Sales](https://github.com/bartytime4life/Sales) | Sales shows the stock, requests and orders kept here. **Requisitions** names the sales order each production need is for. | http://127.0.0.1:4360 |
 | [Production Demand Desk](https://github.com/bartytime4life/production-demand-desk) | The desk shares what production needs to buy. It can plan with the stock and orders kept here. | http://127.0.0.1:4387 |
 | [Shipping & Receiving](https://github.com/bartytime4life/bartytime4life-Shipping---Receiving) | The dock sees orders to expect, and shares arrivals and goods sent back to vendors. | http://127.0.0.1:4340 |
-| [Ledger](https://github.com/bartytime4life/Accounting) | Ledger enters bills from orders and receipts, and shares what is due and paid. | http://127.0.0.1:8766 |
+| [Ledger](https://github.com/bartytime4life/Accounting) | Ledger enters bills from orders and receipts, and shares what is due and paid, and the budgets chosen there. | http://127.0.0.1:8766 |
 | [Operations](https://github.com/bartytime4life/Operations) | Compares all the shared files and lists what disagrees. It changes nothing. | http://127.0.0.1:4350 |
 | [Workflow](https://github.com/bartytime4life/Workflow) | Turns open requests, late orders and arrivals to post into tasks. The work itself is still done here. | http://127.0.0.1:4370 |
 
@@ -74,6 +74,17 @@ Vendor bills and payments are recorded only in Ledger, so nothing is entered twi
 Invoices recorded here earlier stay below that list. Finish those here and don't enter them in Ledger as well. Invoices recorded here before bills moved to Ledger can still be corrected and marked paid. Each one records the items amount separately from shipping, tax and other charges. Such an invoice can be paid once the value of the items received covers it, after paid and earlier invoices on the same order. Shipping, tax and other charges are recorded but are not checked against the approved order, and spend reports leave them out. **Awaiting delivery** marks an invoice for goods that have not arrived. **On hold** means it claims more than the order allows. Orders without a bill in Ledger work as before.
 
 If a file is missing or was altered, the list keeps the last bills it could trust and says why. Demo workspaces do not show bills from Ledger.
+
+## Budgets from Ledger
+
+**Budgets** lists the budgets someone chose to share in Ledger, each with its account, period and amount. The app reads them from `outbox/ledger` every 15 seconds and never stores or changes them.
+
+- They are separate from the [department budgets](money.md#department-budgets) kept here. They cover a whole account, so no request or order is checked against them.
+- Ledger does not share what was spent, so the list does not show it.
+- **Active** means today is inside the period, **Upcoming** that it has not started and **Ended** that it is over. A budget that Ledger removes or stops sharing leaves the list.
+- Both apps number budgets as BUD-. The numbers are not related, so the list names the account instead.
+
+If a file is missing or was altered, the list keeps the last budgets it could trust and says why. Demo workspaces do not show them.
 
 ## Arrivals from Shipping & Receiving
 

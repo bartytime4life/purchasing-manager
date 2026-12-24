@@ -13,7 +13,7 @@ All apps run on the same PC and use **one shared folder** on its own disk. Each 
 | [Sales](https://github.com/bartytime4life/Sales) | The customer order that each part is for, through the Demand Desk | Stock, requests and orders, to answer customers |
 | [Production Demand Desk](https://github.com/bartytime4life/production-demand-desk) | The parts production needs, and when | Stock, open orders and costs, to plan with |
 | [Shipping & Receiving](https://github.com/bartytime4life/bartytime4life-Shipping---Receiving) | What reached the dock and what went back to a vendor | The orders to expect |
-| [Ledger](https://github.com/bartytime4life/Accounting) | Each bill with its amount, due date and status | Orders and receipts, to enter and check bills |
+| [Ledger](https://github.com/bartytime4life/Accounting) | Each bill with its amount, due date and status, and the budgets you choose to share | Orders and receipts, to enter and check bills |
 | [Operations](https://github.com/bartytime4life/Operations) | Nothing. It only checks | Everything shared, to compare it with the other apps |
 | [Workflow](https://github.com/bartytime4life/Workflow) | Nothing. It only reminds | Open requests, late orders and arrivals to post, as tasks |
 
@@ -91,6 +91,7 @@ Purchasing Manager also has a smaller planner of its own, under **Demand Desk** 
 1. Open **Ledger**. With the shared folder set, it starts in the edition that works with the other apps.
 2. Create the company, then choose **Settings → Purchasing Manager → Read orders**.
 3. Enter vendor bills under **Bills → Orders** from now on. Purchasing Manager shows them, and does not take new bills itself.
+4. To see a budget from Ledger here, open it there under **Budgets** and tick the box that shares it. It is then listed under [Budgets](budgets-and-reports.md#budgets-from-ledger).
 
 #### Shipping & Receiving
 

@@ -56,7 +56,7 @@ Use Node.js 24, Git and Chrome. Run `npm ci` for development dependencies. The s
 | arrivals.mjs, arrivals.test.mjs | What reached the dock, read from Shipping & Receiving and posted as receipts |
 | returns.mjs, returns.test.mjs | Goods sent back to vendors, read from Shipping & Receiving and taken out of stock |
 | apps.mjs, apps.test.mjs | Links to the other apps, and whether their files could be read |
-| bills.mjs, bills.test.mjs | Vendor bills and their status, read from Ledger |
+| bills.mjs, bills.test.mjs | Vendor bills with their status, and shared budgets, read from Ledger |
 | fixtures/desk, fixtures/ledger, fixtures/returns, fixtures/shipping | Files written by those apps' own code, for the tests. Do not edit them by hand |
 | docs/alignment/, alignment.test.mjs | Shared contract with Ledger, Production Demand Desk and Shipping & Receiving, identical in all four repositories, and its check |
 
