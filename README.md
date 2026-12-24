@@ -3,6 +3,11 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteDemoKit.zip">⬇ Download the customer demo kit (ZIP)</a></strong><br>
+  11 interactive demos, screenshots and printable briefs · Extract the ZIP and open <strong>Start here.html</strong> · No installation required
+</p>
+
+<p align="center">
   <a href="https://github.com/bartytime4life/purchasing-manager/actions/workflows/ci.yml"><img src="https://github.com/bartytime4life/purchasing-manager/actions/workflows/ci.yml/badge.svg?branch=main" alt="Automated checks on main"></a>
   <a href="docs/Tour.html"><img src="https://img.shields.io/badge/interactive_demo-offline-07685c" alt="Offline interactive sample"></a>
   <a href="docs/brief.pdf"><img src="https://img.shields.io/badge/customer_brief-PDF-225675" alt="Printable customer brief"></a>
