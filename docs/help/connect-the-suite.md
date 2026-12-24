@@ -69,7 +69,7 @@ foreach ($app in "PURCHASING", "DESK", "SHIPPING", "LEDGER", "SALES", "OPERATION
 }
 ```
 
-Then sign out of Windows and back in, and **open every app once** from **Start → Business Suite**. The daily backup expects a record from each of them. Until all have been opened, it reports what is missing, and automatic updates wait.
+Then sign out of Windows and back in, and open the apps you use from **Start → Business Suite**. The daily backup lists an app you have never opened as having no data yet. An older backup app reports it as missing instead, and automatic updates wait. If that happens, open the app it names and back up again.
 
 If you ever set `PURCHASING_DB` for this app, delete it. It takes priority over the shared folder.
 

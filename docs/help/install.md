@@ -31,13 +31,13 @@ Nothing you do there is kept. Close the black window to stop it, and the sample 
 
 ## Install the whole suite
 
-One installer sets up Purchasing Manager together with Sales, Production Demand Desk, Shipping & Receiving, Ledger, Operations, Workflow and Central Storage Backup.
+One installer sets up Purchasing Manager together with Sales, Production Demand Desk, Shipping & Receiving, Ledger, Operations, Workflow, Maintenance, Compliance & Safety, and Continuing Education & Training, and Central Storage Backup.
 
 1. Sign in to Windows as the person who will run the apps. Everything is installed for that account only.
 2. [Download BusinessSuiteSetup.exe](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.exe) and double-click it.
 3. Windows may say that it protected your PC, because the installer is not signed yet. Choose **More info**, then **Run anyway**. To be sure you have the genuine file, [compare its checksum](#check-the-download) first.
 4. Leave the PC online while it works. It fetches Node.js and Python if they are missing.
-5. When it says that all eight apps are ready, open **Start → Business Suite → Purchasing Manager**.
+5. When it says that all suite apps are ready, open **Start → Business Suite → Purchasing Manager**.
 
 The black window that opens is the app itself, so [keep it open while you work](#open-and-close-the-app). Your browser opens at `http://127.0.0.1:4320`, which only this PC can reach.
 
@@ -47,7 +47,7 @@ Carry on with [Getting started](getting-started.md). To let the apps share order
 
 | It adds | Where |
 | --- | --- |
-| The eight apps | `%LOCALAPPDATA%\Programs\Business Suite` |
+| The apps | `%LOCALAPPDATA%\Programs\Business Suite` |
 | A **Business Suite** folder in the Start menu | One shortcut for each app |
 | Its own copies of Node.js and Python, only if yours are missing or too old | `%LOCALAPPDATA%\CentralStorage` and `%LOCALAPPDATA%\Business Central Storage Backup` |
 | Two scheduled tasks | **Central Storage Backup**, every day at 9 AM and whenever an app starts. **Business Suite Updates**, at sign-in and every 15 minutes. |
