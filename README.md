@@ -100,7 +100,7 @@ There is more: [production planning and capacity](docs/help/planning.md), [lots,
 
 | You want to | Do this | Time |
 | --- | --- | --- |
-| Run the whole business suite | [Download the installer](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.exe) and [follow the steps](docs/help/install.md#install-the-whole-suite) | 15 minutes |
+| Run the whole business suite | [Download the setup script](https://github.com/bartytime4life/Business-Central-storage-Backup/releases/latest/download/BusinessSuiteSetup.ps1) and [follow the steps](docs/help/install.md#install-the-whole-suite) | 15 minutes |
 | Run only Purchasing Manager | [Install just this app](docs/help/install.md#install-just-this-app) | 10 minutes |
 | Let the team in from their own computers and phones | [Open it to other devices](docs/help/other-devices.md) | An hour, with someone technical |
 | Start with your own suppliers and items | [Load them from a spreadsheet](docs/help/getting-started.md#3-bring-in-your-lists) | 10 minutes |
