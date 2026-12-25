@@ -30,7 +30,8 @@ With PURCHASING_DATA_ROOT set and a `site.json` in that folder, each saved chang
 A few records need care when read elsewhere:
 
 - Suppliers are matched by number, such as VEN-0001, never by name. Each supplier gets a number automatically.
-- An order that is approved but not issued is shared as `pending_approval`, because the shared list has no separate word for it. Its `approvers` are filled in.
+- An order that is approved but not issued is shared as `pending_approval`, because the shared list has no separate word for it. Until it is issued, `approved` says whether the review is finished, and `approvals_required` how many approvals it needs. A request that needs two approvals also carries `approvers` and `approvals_required` while it waits.
+- An item with differences in a stock count that waits for approval names the count in `counts_to_approve`. The stock figures stay as they were until someone approves it. A count of several items is named on each one that differs.
 - Shared quantities are whole numbers and amounts are whole cents. An order or receipt with a quantity such as 2.5 is left out, or stays as last shared, and Settings lists it. Use a smaller unit to share it.
 - Receipts from before undo was available have no line details and are left out. Receipts recorded before this version have no `received_by`.
 - `mr` names the material requirement a line was [requested for](#requests-from-the-production-demand-desk), and is empty on other lines.

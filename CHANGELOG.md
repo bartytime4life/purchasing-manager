@@ -4,6 +4,7 @@ The newest changes come first. With the business suite installed, updates [arriv
 
 ## December 24, 2026
 
+- Workflow can tell the approver when an order still needs a second approval, tell the buyer when an approved order is ready to issue, and list stock counts that wait for approval. The [shared files](docs/reference/shared-files.md) now say so.
 - An invoice recorded here before bills moved to Ledger can be finished there. Once its bill is entered in Ledger, it shows **In Ledger** and can't be paid here as well.
 - When the Production Demand Desk plans for the site, the smaller planner in this app takes no new plan. One that is already loaded keeps working until you remove it.
 - **Settings → Other apps** lists every app of B.A.R.T.A and shows which are open on this PC.

@@ -162,6 +162,21 @@ export function records(db) {
       terms_days: termsDays(s.terms ?? ""),
       terms: s.terms ?? "",
     }));
+  // Counts that wait for approval. Their differences are not in stock yet.
+  const counting = (db.counts || []).filter(
+    (a) => a.status === "Pending approval",
+  );
+  // Workflow lists these for the approver. Present only while one waits.
+  const waiting = (sku) => {
+    const ids = counting
+      .filter((a) => a.lines.some((l) => l.sku === sku && l.delta))
+      .map((a) => a.id);
+    return ids.length ? { counts_to_approve: ids } : {};
+  };
+  const approvers = (o) =>
+    (o.reviews || [])
+      .filter((r) => r.decision === "Approved")
+      .map((r) => person(r.id));
   const bins = new Map(
     (db.warehouses || []).flatMap((w) =>
       w.bins.map((b) => [w.code + "/" + b.code, b.available]),
@@ -177,6 +192,7 @@ export function records(db) {
       default_vendor: vendor(x.supplier || "")?.id ?? null,
       standard_cost: cents(x.price),
       currency,
+      ...waiting(x.id),
     }));
     const usable = new Map();
     for (const l of x.lots || [])
@@ -201,6 +217,10 @@ export function records(db) {
       status: status(r.status),
       requester: person(r.author),
       requester_name: r.requester,
+      // Present only while a request that needs two reviews waits for one.
+      ...(r.status === "Requested" && r.requiredReviews > 1
+        ? { approvers: approvers(r), approvals_required: r.requiredReviews }
+        : {}),
       lines: lines(r),
     }));
   for (const o of db.orders)
@@ -215,9 +235,15 @@ export function records(db) {
       vendor: vendor(o.supplier)?.id ?? fail("its supplier is missing"),
       requisition: o.request ?? null,
       author: person(o.author),
-      approvers: (o.reviews || [])
-        .filter((r) => r.decision === "Approved")
-        .map((r) => person(r.id)),
+      approvers: approvers(o),
+      // How far the review is, because pending_approval also covers an approved
+      // order. Present only until it is issued.
+      ...(["Pending approval", "Approved"].includes(o.status)
+        ? {
+            approvals_required: o.requiredReviews ?? 1,
+            approved: o.status === "Approved",
+          }
+        : {}),
       due_date: o.due,
       lines: lines(o, (l) => ({ received_qty: whole(l.received) })),
     }));

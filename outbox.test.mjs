@@ -149,6 +149,61 @@ const wheel = {
 };
 const step = (id, status) => ({ type: "transition", kind: "PO", id, status });
 
+test("reviews still needed and counts to approve are shared while they wait", () => {
+  const order = (status, reviews, requiredReviews) => ({
+    ...{ id: "PO-1002", supplier: "Alpine", status, reviews, requiredReviews },
+    ...{ author: 1, due: "2027-01-20" },
+    lines: [{ item: "Wheel", qty: 1, price: 1, received: 0, unit: "ea" }],
+  });
+  const db = initial(true);
+  db.suppliers = [{ id: "VEN-0001", name: "Alpine", terms: "Net 30" }];
+  const find = (id) => records(db).out.find((r) => r.id === id).record;
+  const yes = (id) => ({ id, decision: "Approved" });
+  const shared = (o) => {
+    db.orders = [o];
+    const r = find("PO-1002");
+    return [r.approvers.length, r.approvals_required, r.approved];
+  };
+  assert.deepEqual(shared(order("Pending approval", [], 2)), [0, 2, false]);
+  assert.deepEqual(shared(order("Pending approval", [yes(1)], 2)), [
+    ...[1, 2, false],
+  ]);
+  assert.deepEqual(shared(order("Approved", [yes(1), yes(2)], 2)), [
+    ...[2, 2, true],
+  ]);
+  // Someone who may review alone needs one approval even above the limit.
+  assert.deepEqual(shared(order("Approved", [yes(1)], 2)), [1, 2, true]);
+
+  const { due, ...request } = order("Requested", [yes(2)], 2);
+  db.requests = [{ ...request, id: "PR-1001", requester: "Pat" }];
+  assert.deepEqual(
+    [find("PR-1001").approvers, find("PR-1001").approvals_required],
+    [["u-2"], 2],
+  );
+  db.requests[0].requiredReviews = 1;
+  assert.ok(!("approvals_required" in find("PR-1001")));
+
+  const [x, y] = (db.inventory = ["WHEEL-26", "TUBE-26"].map((id) => ({
+    ...{ id, name: id, unit: "ea", price: 1, supplier: "Alpine" },
+  })));
+  const count = (status) => {
+    db.counts = [
+      {
+        ...{ id: "CNT-7", status },
+        lines: [
+          { sku: x.id, delta: -2 },
+          { sku: y.id, delta: 0 },
+        ],
+      },
+    ];
+    return find(x.id).counts_to_approve;
+  };
+  assert.deepEqual(count("Pending approval"), ["CNT-7"]);
+  assert.ok(!("counts_to_approve" in find(y.id)), "only items that differ");
+  for (const s of ["Counting", "Approved", "Rejected"])
+    assert.equal(count(s), undefined);
+});
+
 test("suppliers get permanent numbers", () => {
   const db = initial("blank");
   db.suppliers.push(
@@ -270,6 +325,7 @@ test("an order is shared at each step", (t) => {
   publish();
   assert.equal(readdirSync(dir).length, files, "no change, no file");
 
+  assert.ok(!("approved" in now().record));
   act(step(po, "Pending approval"));
   act(step(po, "Approved"));
   publish();
@@ -277,7 +333,11 @@ test("an order is shared at each step", (t) => {
   assert.equal(v.rev, 2);
   assert.equal(v.record.status, "pending_approval");
   assert.deepEqual(v.record.approvers, ["u-1"]);
+  assert.deepEqual([v.record.approvals_required, v.record.approved], [1, true]);
   act(step(po, "Issued"));
+  assert.ok(
+    !records(db).out.some((r) => r.id === po && "approved" in r.record),
+  );
   act(
     { type: "receive", kind: "PO", id: po, data: { q0: 50, q1: 1 } },
     { id: 5, name: "Rex", role: "Receiver" },
