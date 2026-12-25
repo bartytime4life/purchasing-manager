@@ -26,6 +26,7 @@ const known = [
   ],
   ["payroll", "Payroll", 4420, "Keeps its own records"],
   ["portal", "Employee Portal", 4430, "Keeps its own records"],
+  ["support", "Product Support", 4440, reads],
 ];
 const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
 

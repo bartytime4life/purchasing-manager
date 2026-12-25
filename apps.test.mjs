@@ -19,6 +19,7 @@ test("apps open at their usual ports unless an address is set", () => {
     training: "http://127.0.0.1:4400",
     payroll: "http://127.0.0.1:4420",
     portal: "http://127.0.0.1:4430",
+    support: "http://127.0.0.1:4440",
   });
   // Another device can't use an address on this computer.
   const PUBLIC_ORIGIN = "https://buy.example.internal";
@@ -65,6 +66,7 @@ test("each app shows whether its files could be read", () => {
       ["ledger", true, false, null],
       ["operations", false, false, null],
       ["workflow", false, false, null],
+      ["support", false, false, null],
     ],
   );
   // Every app that isn't read here says what it does instead.
