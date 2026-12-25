@@ -22,7 +22,7 @@ The first time the app opens, it asks who you are and how you want to start.
 You are now the first Admin.
 
 > [!IMPORTANT]
-> Keep this password somewhere safe. Only an Admin can give someone a new password, so if the only Admin forgets theirs, nobody can let them back in. A second Admin account is good insurance, even if you work alone.
+> Keep this password somewhere safe. Only an Admin can give someone a new password. Make a [recovery code](people-and-access.md#forgotten-passwords) under **Settings** now, or nobody can let you back in if you are the only Admin and forget yours.
 
 ## 2. Set the company and currency
 

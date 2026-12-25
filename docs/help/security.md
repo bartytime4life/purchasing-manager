@@ -53,7 +53,7 @@ No program can do these for you:
 
 - **The PC itself.** Anyone who can sign in to Windows as you can copy the records file. Use a good Windows password and turn on disk encryption, such as BitLocker.
 - **The backups.** They are as readable as the original. Keep them private.
-- **A second Admin.** There is no way around a lost password if you have only one.
+- **A way back in.** Make a [recovery code](people-and-access.md#forgotten-passwords) or a second Admin account. There is no other way around a lost Admin password.
 - **Updates.** Leave them on, or check for new versions yourself.
 - **The internet.** Don't open the app to everyone. Use a VPN, or limit access to the people you invite.
 

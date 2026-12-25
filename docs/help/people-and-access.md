@@ -49,7 +49,9 @@ What helps when a password is lost depends on whose it is.
 
 - **A team member** asks an Admin, who opens their account and enters a new password.
 - **An Admin** asks another Admin.
-- **The only Admin** can't be let back in. There is no back door, and nobody can look a password up. That is why a second Admin account is worth having. Keep its password in a safe place.
+- **The only Admin** uses a recovery code. Choose **Forgot your password?** on the sign-in page, then enter your login, the code and a new password. Without a code, the only Admin can't be let back in. There is no back door, and nobody can look a password up.
+
+**To make a code,** open **Settings** and choose **Make a recovery code**. It takes your password. A code works once, and a new one replaces the last. Write the code down with your login and lock it away, not on this computer. Anyone who has both can sign in as you. If another Admin resets or disables your account, the code stops working.
 
 ## Signing in and out
 

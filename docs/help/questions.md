@@ -82,7 +82,7 @@ It needs a computer that keeps its files, so simple web hosting such as GitHub P
 
 ### I forgot the only Admin password. What now?
 
-Nobody can reset it, not even the people who wrote the app. If you have a backup from before you changed the password, [go back to it](backups.md#go-back-to-an-earlier-day). Create a second Admin account next time.
+Use your [recovery code](people-and-access.md#forgotten-passwords), if you made one. Without it nobody can reset the password, not even the people who wrote the app. If you have a backup from before you changed the password, [go back to it](backups.md#go-back-to-an-earlier-day). Make a recovery code next time.
 
 ### Can it be removed again?
 

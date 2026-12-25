@@ -44,6 +44,7 @@ const sql = new DatabaseSync(database);
 sql.exec(`PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000;
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT NOT NULL,login TEXT UNIQUE NOT NULL,role TEXT NOT NULL,hash TEXT NOT NULL,active INTEGER DEFAULT 1);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER,expires INTEGER);
+CREATE TABLE IF NOT EXISTS recovery(uid INTEGER PRIMARY KEY,code TEXT NOT NULL,made TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS workspace(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL,data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY,supplier TEXT NOT NULL,filename TEXT NOT NULL,bytes BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS outbound(site TEXT PRIMARY KEY,journal TEXT,stamp TEXT);
@@ -61,6 +62,13 @@ function hash(pw) {
   const salt = randomBytes(16).toString("hex");
   return salt + ":" + derive(pw, salt).toString("hex");
 }
+// Recovery codes are kept as a fingerprint, like sign-ins.
+const codeDigest = (s) =>
+  digest(
+    String(s ?? "")
+      .toLowerCase()
+      .replace(/[^0-9a-f]/g, ""),
+  );
 // Stands in for the stored password of an unknown login, so both take equally long.
 const nobody = "0".repeat(32) + ":" + "0".repeat(128);
 function verify(pw, stored) {
@@ -811,6 +819,10 @@ function snapshot(user, desk = false) {
     feedVersion: feedVersion(),
     roles,
     backup: user.role === "Admin" ? backup : null,
+    recovery:
+      user.role === "Admin" && !tour
+        ? (get("SELECT made FROM recovery WHERE uid=?", user.id)?.made ?? null)
+        : null,
     shared: user.role === "Admin" ? shared : null,
     users:
       user.role === "Admin"
@@ -904,7 +916,7 @@ export async function api(req, res, path) {
       session(res, admin, false);
       return send(200, snapshot(admin));
     }
-    if (post && path === "/api/login") {
+    if (post && (path === "/api/login" || (path === "/api/recover" && !tour))) {
       const login = String(v.login).trim().toLowerCase();
       const account = get("SELECT * FROM users WHERE login=?", login);
       const k = account?.id || 0;
@@ -913,6 +925,31 @@ export async function api(req, res, path) {
       );
       check(recent.length < 8, "Try again in a minute.", 429);
       attempts.set(k, [...recent, Date.now()]);
+      // A recovery code works once, for an Admin, and ends every session they had.
+      if (path === "/api/recover") {
+        const fresh = hash(v.password);
+        const kept =
+          account && get("SELECT code FROM recovery WHERE uid=?", account.id);
+        check(
+          account?.active &&
+            account.role === "Admin" &&
+            kept?.code === codeDigest(v.code),
+          "Check the login and recovery code. A code works once.",
+          401,
+        );
+        transact(() => {
+          run("UPDATE users SET hash=? WHERE id=?", fresh, account.id);
+          run("DELETE FROM recovery WHERE uid=?", account.id);
+          run("DELETE FROM sessions WHERE uid=?", account.id);
+          audit(
+            account,
+            "Signed in with a recovery code and chose a new password",
+          );
+        });
+        attempts.delete(k);
+        session(res, account, external && origin === external);
+        return send(200, snapshot(byId(account.id)));
+      }
       const correct = verify(v.password, account?.hash || nobody);
       check(
         account?.active && correct,
@@ -925,6 +962,31 @@ export async function api(req, res, path) {
       return send(200, snapshot(byId(account.id)));
     }
     check(user, "Please sign in.", 401);
+    // It takes the password to make a code, so a screen left open is not enough.
+    if (post && path === "/api/recovery") {
+      check(user.role === "Admin" && !tour, "Admin access required.", 403);
+      check(
+        verify(
+          v.current,
+          get("SELECT hash FROM users WHERE id=?", user.id).hash,
+        ),
+        "Incorrect current password",
+      );
+      const code = randomBytes(10).toString("hex");
+      transact(() => {
+        run(
+          "INSERT OR REPLACE INTO recovery VALUES(?,?,?)",
+          user.id,
+          codeDigest(code),
+          new Date().toISOString(),
+        );
+        audit(user, "Made a recovery code");
+      });
+      return send(200, {
+        code: code.match(/.{4}/g).join("-"),
+        state: snapshot(byId(user.id)),
+      });
+    }
     if (post && path === "/api/qwen") {
       check(!cross && user.role !== "Supplier", "Internal users only.", 403);
       return (await import('./local-qwen.cjs')).default(req,res,v);
@@ -1119,6 +1181,8 @@ export async function api(req, res, path) {
         if (v.password)
           run("UPDATE users SET hash=? WHERE id=?", hash(v.password), other.id);
         run("DELETE FROM sessions WHERE uid=?", other.id);
+        if (v.password || !v.active)
+          run("DELETE FROM recovery WHERE uid=?", other.id);
         msg =
           other.login +
           " · " +

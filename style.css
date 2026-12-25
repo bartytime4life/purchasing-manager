@@ -2412,3 +2412,5 @@ table:has(.load) :is(td, th):not(:first-child) {
 .start .controls {
   justify-content: flex-start;
 }
+
+.code { font: 600 20px/1.5 ui-monospace, Consolas, monospace; user-select: all; }

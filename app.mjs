@@ -31,6 +31,7 @@ const $ = (s) => document.querySelector(s),
   key = "purchasing-v1";
 let backup = null,
   shared = null,
+  recovery = null,
   tour = null,
   db = null,
   needs = null,
@@ -205,7 +206,7 @@ async function api(path, body) {
 }
 function accept(state) {
   if (revision > state.revision) return;
-  ({ user, revision, users, roles, db, backup, shared } = state);
+  ({ user, revision, users, roles, db, backup, shared, recovery } = state);
   ({ needs, arrivals, returns, bills, ledgerBudgets, apps, feedVersion } =
     state);
   stale = false;
@@ -277,7 +278,7 @@ async function save(command) {
             "Someone else changed this record. Your entries are still here. Copy what you need, then close and reopen it.",
           ),
         );
-      ({ user, revision, users, roles, db, backup, shared } = latest);
+      ({ user, revision, users, roles, db, backup, shared, recovery } = latest);
       ({ needs, arrivals, returns, bills, ledgerBudgets, apps, feedVersion } =
         latest);
       behind = true;
@@ -423,7 +424,9 @@ function lock(setup) {
     ) +
     '<button class="primary">' +
     (setup ? "Create workspace" : "Sign in") +
-    '</button><div id="error" role="alert"></div></form></section>';
+    '</button><div id="error" role="alert"></div></form>' +
+    (setup ? "" : btn("Forgot your password?", forgot)) +
+    "</section>";
   icons();
   $("#auth").onsubmit = async (e) => {
     e.preventDefault();
@@ -443,6 +446,46 @@ function lock(setup) {
           data.legacy = JSON.parse(localStorage.getItem(key));
       }
       accept(await api(setup ? "setup" : "login", data));
+    } catch (err) {
+      $("#error").textContent = err.message;
+      submit.disabled = false;
+    }
+  };
+}
+function forgot() {
+  $("main").innerHTML =
+    '<section class="card auth"><div class="authbrand">' +
+    logo +
+    " Purchasing Manager</div><h1>Forgot your password?</h1><p>An Admin can give you a new one. An Admin with a recovery code can choose a new password here.</p>" +
+    '<form id="auth">' +
+    field("Login", "login", "", "text", 'required autocomplete="username"') +
+    field(
+      "Recovery code",
+      "code",
+      "",
+      "text",
+      'required maxlength="40" autocomplete="off" spellcheck="false"',
+    ) +
+    field(
+      "New password · at least 12 characters",
+      "password",
+      "",
+      "password",
+      'required minlength="12" autocomplete="new-password"',
+    ) +
+    '<button class="primary">Save and sign in</button><div id="error" role="alert"></div></form>' +
+    btn("Back to sign-in", () => lock(false)) +
+    "</section>";
+  icons();
+  $("#auth").onsubmit = async (e) => {
+    e.preventDefault();
+    const submit = $("#auth button");
+    submit.disabled = true;
+    try {
+      accept(
+        await api("recover", Object.fromEntries(new FormData(e.target))),
+      );
+      toast("Password changed. That recovery code no longer works.");
     } catch (err) {
       $("#error").textContent = err.message;
       submit.disabled = false;
@@ -12871,6 +12914,13 @@ function settingsBody() {
     (db.demo ? " · Demo data" : "") +
     '</p><div class="tools">' +
     btn("Change password", password, "key-round") +
+    (can() && !tour
+      ? btn(
+          recovery ? "New recovery code" : "Make a recovery code",
+          recoveryForm,
+          "life-buoy",
+        )
+      : "") +
     (can()
       ? btn("Edit workspace", workspace, "settings") +
         btn(
@@ -12881,6 +12931,15 @@ function settingsBody() {
         )
       : "") +
     "</div>" +
+    (can() && !tour
+      ? "<p>" +
+        (recovery
+          ? "Recovery code made " + moment(recovery)
+          : alone()
+            ? "You are the only Admin and have no recovery code. If you forget your password, nobody can let you back in."
+            : "No recovery code yet. It lets you back in if you forget your password.") +
+        "</p>"
+      : "") +
     (backup?.error
       ? '<p class="danger">Automatic backup failed: ' +
         esc(backup.error) +
@@ -12991,6 +13050,47 @@ function member(u) {
       $("#supplierBinding").hidden = e.target.value !== "Supplier";
       $("dialog [name=supplier]").required = e.target.value === "Supplier";
     };
+}
+// Only a second Admin or a recovery code helps an Admin who forgets the password.
+const alone = () =>
+  user.role === "Admin" &&
+  !tour &&
+  !recovery &&
+  users.filter((u) => u.active && u.role === "Admin").length === 1;
+function recoveryForm() {
+  form(
+    "Recovery code",
+    '<p class="wide">This code lets you choose a new password if you forget yours.' +
+      (recovery
+        ? " The new one replaces the code from " + moment(recovery) + "."
+        : "") +
+      "</p>" +
+      field(
+        "Your password",
+        "current",
+        "",
+        "password",
+        'required autocomplete="current-password"',
+      ),
+    "Make a code",
+    async (v) => {
+      try {
+        const { code, state } = await api("recovery", v);
+        dirty = false;
+        accept(state);
+        show(
+          "Your recovery code",
+          '<p class="code">' +
+            esc(code) +
+            "</p><p>Write it down with your login, <strong>" +
+            esc(user.login) +
+            "</strong>, and lock it away. Anyone who has both can open Purchasing Manager as you.</p><p>It works once and is not shown again. Don’t keep it on this computer.</p>",
+        );
+      } catch (e) {
+        toast(e.message);
+      }
+    },
+  );
 }
 function password() {
   form(
