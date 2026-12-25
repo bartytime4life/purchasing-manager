@@ -4,7 +4,7 @@ import { connect } from "node:net";
 
 const reads = "Reads what this app shares";
 const known = [
-  ["mainspring", "Mainspring", 4300, "Starts and opens every app"],
+  ["barta", "B.A.R.T.A", 4300, "Starts and opens every app"],
   ["sales", "Sales", 4360, reads],
   ["desk", "Production Demand Desk", 4387],
   ["shipping", "Shipping & Receiving", 4340],
@@ -36,8 +36,10 @@ const local = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
 export function addresses(env) {
   const found = {};
   for (const [app, , port] of known) {
-    const name = "PURCHASING_" + app.toUpperCase() + "_URL",
-      value = env[name];
+    let name = "PURCHASING_" + app.toUpperCase() + "_URL";
+    // B.A.R.T.A used to be called Mainspring. An address set then still works.
+    if (app === "barta" && !env[name]) name = "PURCHASING_MAINSPRING_URL";
+    const value = env[name];
     if (value) {
       if (
         !URL.canParse(value) ||

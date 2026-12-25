@@ -12856,7 +12856,7 @@ function otherApps() {
     table([
       ["App", "Shared files", ...(told ? ["On this PC"] : [])],
       // Not every PC has the front door, so it is only listed where it can be opened.
-      apps.filter((a) => a.app !== "mainspring" || (a.url && known(a.app))).map((a) =>
+      apps.filter((a) => a.app !== "barta" || (a.url && known(a.app))).map((a) =>
         row([
           a.url
             ? '<a class="link" target="_blank" rel="noopener" href="' +

@@ -123,7 +123,7 @@ In Purchasing Manager, open **Settings**. **Other apps** lists each one with the
 | Keeps its own records | It is part of the suite but exchanges nothing with this app. The link is there to open it. |
 | A message in red | The files could not be used. The message says why, and [When something goes wrong](troubleshooting.md#shared-files) has the usual answers. |
 
-**On this PC** says whether each app is open right now. **Mainspring**, the page that starts and opens every app of B.A.R.T.A, is listed while it is open.
+**On this PC** says whether each app is open right now. **B.A.R.T.A**, the page that starts and opens every app, is listed while it is open.
 
 **Records last shared** shows when this app last wrote its own files.
 

@@ -7,7 +7,7 @@ import { addresses, openNow, running, siblings } from "./apps.mjs";
 
 test("apps open at their usual ports unless an address is set", () => {
   assert.deepEqual(addresses({}), {
-    mainspring: "http://127.0.0.1:4300",
+    barta: "http://127.0.0.1:4300",
     sales: "http://127.0.0.1:4360",
     desk: "http://127.0.0.1:4387",
     shipping: "http://127.0.0.1:4340",
@@ -30,6 +30,19 @@ test("apps open at their usual ports unless an address is set", () => {
   assert.equal(
     addresses({ PURCHASING_DESK_URL: "http://127.0.0.1:4500" }).desk,
     "http://127.0.0.1:4500",
+  );
+  // B.A.R.T.A's page used to be called Mainspring.
+  const PURCHASING_MAINSPRING_URL = "http://127.0.0.1:4600";
+  assert.equal(
+    addresses({ PURCHASING_MAINSPRING_URL }).barta,
+    PURCHASING_MAINSPRING_URL,
+  );
+  assert.equal(
+    addresses({
+      PURCHASING_MAINSPRING_URL,
+      PURCHASING_BARTA_URL: "http://127.0.0.1:4700",
+    }).barta,
+    "http://127.0.0.1:4700",
   );
   for (const url of [
     "https://sales.example.internal/",
